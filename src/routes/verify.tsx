@@ -9,6 +9,9 @@ import {
   WifiOff,
   Link2,
   RefreshCw,
+  Upload,
+  Factory,
+  Boxes,
 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { StatusBadge } from "@/components/status-badge";
@@ -17,7 +20,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { lookupPack, PACKS, VERDICT_META, type PackRecord } from "@/lib/medauth";
+import { Textarea } from "@/components/ui/textarea";
+import { useRole } from "@/lib/use-role";
+import {
+  lookupPack,
+  MANUFACTURER_ADDRESSES,
+  PACKS,
+  VERDICT_META,
+  type PackRecord,
+} from "@/lib/medauth";
 
 export const Route = createFileRoute("/verify")({
   head: () => ({
@@ -47,6 +58,8 @@ function nowStamp() {
 }
 
 function VerifyScreen() {
+  const { roleId } = useRole();
+  const pharmacist = roleId === "pharmacy";
   const [code, setCode] = useState("");
   const [result, setResult] = useState<Result | null>(null);
   const [busy, setBusy] = useState(false);
@@ -161,6 +174,7 @@ function VerifyScreen() {
 
             {result ? (
               <ResultCard
+                pharmacist={pharmacist}
                 result={result}
                 flagged={flagged}
                 onFlag={() => setFlagged(true)}
@@ -199,7 +213,9 @@ function ResultCard({
   onFlag,
   showChain,
   onToggleChain,
+  pharmacist,
 }: {
+  pharmacist: boolean;
   result: Result;
   flagged: boolean;
   onFlag: () => void;
@@ -279,6 +295,10 @@ function ResultCard({
           ))}
         </dl>
 
+        {pharmacist && result.kind === "found" ? (
+          <PharmacistPanel pack={result.pack} />
+        ) : null}
+
         {result.offline ? (
           <p className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
             <RefreshCw className="size-3.5" /> Results will sync when you reconnect.
@@ -303,9 +323,16 @@ function ResultCard({
             className="ml-auto"
           >
             <Flag className="size-4" />
-            {flagged ? "Flagged for review" : "Flag this medication"}
+            {flagged ? "Flag details below" : "Flag as counterfeit"}
           </Button>
         </div>
+
+        {pharmacist && flagged ? (
+          <FlagPanel
+            product={result.kind === "found" ? result.pack.product : "Unknown medication"}
+            batch={result.kind === "found" ? result.pack.batch : ""}
+          />
+        ) : null}
 
         {showChain && result.kind === "found" ? (
           <ol className="mt-5 space-y-3 rounded-xl border border-border bg-muted/40 p-4">
