@@ -60,7 +60,7 @@ const STAGES: SupplyEvent["stage"][] = [
   "Consumer",
 ];
 
-const TRACKED = Object.keys(SUPPLY_EVENTS);
+const TRACKED: string[] = Object.keys(SUPPLY_EVENTS);
 
 function randomHash() {
   const hex = "0123456789abcdef";
@@ -70,7 +70,7 @@ function randomHash() {
 }
 
 function SupplyChainPage() {
-  const [batch, setBatch] = useState(TRACKED[0]);
+  const [batch, setBatch] = useState<string>(TRACKED[0] ?? "");
   const [events, setEvents] = useState<Record<string, SupplyEvent[]>>(SUPPLY_EVENTS);
   const [open, setOpen] = useState(false);
 
