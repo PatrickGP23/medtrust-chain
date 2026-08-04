@@ -25,6 +25,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useRole } from "@/lib/use-role";
 import {
+  CONSUMER,
+  CONSUMER_SCANS,
   REPORTS,
   SCANS,
   SCAN_TREND,
@@ -50,6 +52,85 @@ export const Route = createFileRoute("/dashboard")({
   }),
   component: DashboardPage,
 });
+
+function ConsumerDashboard() {
+  const authentic = CONSUMER_SCANS.filter((s) => s.status === "authentic").length;
+  const flagged = CONSUMER_SCANS.filter(
+    (s) => s.status === "counterfeit" || s.status === "recalled",
+  ).length;
+
+  return (
+    <AppShell
+      title={`Welcome back, ${CONSUMER.name.split(" ")[0]}`}
+      subtitle="Check any pack before you take it — it only takes a few seconds."
+    >
+      <Card className="rounded-2xl border-primary/20 bg-primary-soft shadow-card">
+        <CardContent className="flex flex-wrap items-center justify-between gap-5 py-7">
+          <div>
+            <p className="text-lg font-semibold text-foreground">
+              Ready to check a medication?
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Scan the barcode on the carton or key in the serial.
+            </p>
+          </div>
+          <Button asChild size="lg" className="h-14 px-8 text-base">
+            <Link to="/verify">
+              <ScanLine className="size-5" /> Scan Medication
+            </Link>
+          </Button>
+        </CardContent>
+      </Card>
+
+      <div className="mt-6 grid gap-4 sm:grid-cols-3">
+        {[
+          { label: "Total scans", value: CONSUMER_SCANS.length, icon: ScanLine },
+          { label: "Authentic", value: authentic, icon: ShieldCheck },
+          { label: "Flagged", value: flagged, icon: ShieldAlert },
+        ].map((s) => (
+          <Card key={s.label} className="rounded-2xl shadow-card">
+            <CardContent className="pt-6">
+              <div className="flex items-start justify-between">
+                <p className="text-sm font-medium text-muted-foreground">{s.label}</p>
+                <span className="flex size-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                  <s.icon className="size-4" />
+                </span>
+              </div>
+              <p className="mt-3 text-3xl font-semibold tracking-tight text-foreground">
+                {s.value}
+              </p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <Card className="mt-6 rounded-2xl shadow-card">
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle className="text-base">Recent verifications</CardTitle>
+          <Button asChild variant="ghost" size="sm">
+            <Link to="/history">View all</Link>
+          </Button>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {CONSUMER_SCANS.slice(0, 5).map((s) => (
+            <div
+              key={s.id}
+              className="flex items-center justify-between gap-3 rounded-xl border border-border p-3"
+            >
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium text-foreground">{s.product}</p>
+                <p className="truncate text-xs text-muted-foreground">{s.date}</p>
+              </div>
+              <StatusBadge tone={VERDICT_META[s.status].tone}>
+                {VERDICT_META[s.status].label}
+              </StatusBadge>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+    </AppShell>
+  );
+}
 
 type Stat = { label: string; value: string; hint: string; icon: LucideIcon };
 
@@ -94,6 +175,8 @@ const STATS: Record<RoleId, Stat[]> = {
 
 function DashboardPage() {
   const { role, roleId } = useRole();
+
+  if (roleId === "consumer") return <ConsumerDashboard />;
 
   return (
     <AppShell

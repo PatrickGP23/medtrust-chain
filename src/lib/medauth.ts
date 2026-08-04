@@ -6,6 +6,8 @@ import {
   Boxes,
   ShieldAlert,
   Users,
+  History,
+  Lock,
   type LucideIcon,
 } from "lucide-react";
 
@@ -74,18 +76,26 @@ const ITEM = {
   inventory: { label: "Inventory", to: "/inventory", icon: Boxes },
   reports: { label: "Counterfeit Reports", to: "/reports", icon: ShieldAlert },
   users: { label: "Users & Roles", to: "/users", icon: Users },
+  scanVerify: { label: "Scan & Verify", to: "/verify", icon: ScanLine },
+  history: { label: "Verification History", to: "/history", icon: History },
+  privacy: { label: "Privacy Settings", to: "/privacy", icon: Lock },
 } satisfies Record<string, NavItem>;
 
 export const NAV_BY_ROLE: Record<RoleId, NavItem[]> = {
   manufacturer: [ITEM.dashboard, ITEM.batches, ITEM.shipments, ITEM.reports, ITEM.scans],
   distributor: [ITEM.dashboard, ITEM.shipments, ITEM.inventory, ITEM.scans],
   pharmacy: [ITEM.dashboard, ITEM.inventory, ITEM.verify, ITEM.scans],
-  consumer: [ITEM.dashboard, ITEM.verify, ITEM.scans],
+  consumer: [ITEM.dashboard, ITEM.scanVerify, ITEM.history, ITEM.privacy],
   regulator: [ITEM.dashboard, ITEM.reports, ITEM.batches, ITEM.scans],
   admin: [ITEM.dashboard, ITEM.users, ITEM.batches, ITEM.reports, ITEM.scans],
 };
 
-export type VerdictStatus = "authentic" | "counterfeit" | "recalled" | "expired";
+export type VerdictStatus =
+  | "authentic"
+  | "counterfeit"
+  | "recalled"
+  | "expired"
+  | "unverifiable";
 
 export type PackRecord = {
   barcode: string;
@@ -165,13 +175,37 @@ export const PACKS: PackRecord[] = [
 
 export const VERDICT_META: Record<
   VerdictStatus,
-  { label: string; tone: "success" | "danger" | "warning" }
+  { label: string; tone: "success" | "danger" | "warning" | "neutral" }
 > = {
   authentic: { label: "Authentic", tone: "success" },
   counterfeit: { label: "Counterfeit", tone: "danger" },
   recalled: { label: "Recalled", tone: "danger" },
   expired: { label: "Expired", tone: "warning" },
+  unverifiable: { label: "Unverifiable", tone: "neutral" },
 };
+
+export const CONSUMER = {
+  name: "Maya Chen",
+  email: "maya.chen@example.com",
+};
+
+export type ConsumerScan = {
+  id: string;
+  date: string;
+  product: string;
+  batch: string;
+  barcode: string;
+  status: VerdictStatus;
+};
+
+export const CONSUMER_SCANS: ConsumerScan[] = [
+  { id: "MS-2051", date: "2026-08-03 08:40", product: "Amoxicillin 500 mg", batch: "AMX-2401-A", barcode: "8901234567890", status: "authentic" },
+  { id: "MS-2048", date: "2026-07-29 19:12", product: "Atorvastatin 20 mg", batch: "ATV-2312-K", barcode: "8909999000111", status: "counterfeit" },
+  { id: "MS-2044", date: "2026-07-21 12:03", product: "Vitamin D3 1000 IU", batch: "VD3-2404-P", barcode: "8907777333222", status: "unverifiable" },
+  { id: "MS-2039", date: "2026-07-14 09:55", product: "Metformin 850 mg", batch: "MET-2309-C", barcode: "8905550123456", status: "recalled" },
+  { id: "MS-2033", date: "2026-07-02 17:26", product: "Amoxicillin 500 mg", batch: "AMX-2401-A", barcode: "8901234567890", status: "authentic" },
+  { id: "MS-2027", date: "2026-06-18 10:11", product: "Paracetamol 1 g", batch: "PCM-2205-B", barcode: "8901111222333", status: "expired" },
+];
 
 export function lookupPack(code: string): PackRecord | null {
   const clean = code.replace(/\s|-/g, "");
