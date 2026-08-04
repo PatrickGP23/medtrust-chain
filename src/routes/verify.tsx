@@ -16,6 +16,9 @@ import {
 import { AppShell } from "@/components/app-shell";
 import { StatusBadge } from "@/components/status-badge";
 import { HowVerified } from "@/components/how-verified";
+import { VerdictHero } from "@/components/verdict-hero";
+import { SupplyTimeline, type TimelineStep } from "@/components/supply-timeline";
+import { useOffline } from "@/lib/use-offline";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -67,10 +70,10 @@ function VerifyScreen() {
   const [clinicalNotes, setClinicalNotes] = useState("");
   const [result, setResult] = useState<Result | null>(null);
   const [busy, setBusy] = useState(false);
-  const [offline, setOffline] = useState(false);
   const [save, setSave] = useState(true);
   const [flagged, setFlagged] = useState(false);
   const [showChain, setShowChain] = useState(false);
+  const { offline, setOffline, queueItem } = useOffline();
 
   function verify(value: string) {
     const trimmed = value.trim().slice(0, 40);
@@ -88,6 +91,7 @@ function VerifyScreen() {
           : { kind: "unknown", code: trimmed, at, offline },
       );
       setBusy(false);
+      if (offline) queueItem();
     }, 500);
   }
 
@@ -294,7 +298,12 @@ function ResultCard({
       ) : null}
 
       <div className="rounded-2xl border border-border bg-card p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+        <VerdictHero
+          verdict={authentic ? "authentic" : unverifiable ? "unverifiable" : "counterfeit"}
+          caption={`Verified ${result.at}`}
+        />
+
+        <div className="flex flex-wrap items-start justify-between gap-3 border-t border-border pt-5">
           <div className="flex items-start gap-3">
             {authentic ? (
               <ShieldCheck className="size-6 text-accent" />
@@ -317,7 +326,7 @@ function ResultCard({
             </div>
           </div>
           <div className="flex flex-col items-end gap-2">
-            <StatusBadge tone={tone} className="px-3.5 py-1.5 text-sm">
+            <StatusBadge tone={tone} className="px-4 py-2 text-base">
               {label}
             </StatusBadge>
             {result.offline ? (
@@ -340,6 +349,10 @@ function ResultCard({
             </div>
           ))}
         </dl>
+
+        {result.kind === "found" ? (
+          <SupplyTimeline className="mt-6" steps={timelineSteps(result.pack)} />
+        ) : null}
 
         {pharmacist && result.kind === "found" ? (
           <PharmacistPanel pack={result.pack} />
@@ -407,6 +420,24 @@ function ResultCard({
       </p>
     </div>
   );
+}
+
+const TIMELINE_STAGES = ["Manufactured", "Warehouse", "Distributor", "Pharmacy", "Verified"];
+const STAGE_MATCH = ["manufact", "warehouse", "distribut", "pharmac", "verif"];
+
+function timelineSteps(pack: PackRecord): TimelineStep[] {
+  return TIMELINE_STAGES.map((stage, i) => {
+    const key = STAGE_MATCH[i] ?? "";
+    const event = pack.chain.find((e) => e.stage.toLowerCase().includes(key));
+    const fallback = i === 4 ? pack.chain[pack.chain.length - 1] : undefined;
+    const source = event ?? (pack.status === "authentic" ? fallback : undefined);
+    return {
+      stage,
+      date: source ? source.timestamp : "Awaiting event",
+      location: source ? source.actor : "—",
+      done: Boolean(source),
+    };
+  });
 }
 
 function PharmacistPanel({ pack }: { pack: PackRecord }) {
