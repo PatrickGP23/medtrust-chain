@@ -236,6 +236,103 @@ function PharmacistDashboard() {
   );
 }
 
+function HcpDashboard() {
+  const stats = [
+    { label: "Packs verified today", value: HCP.verifiedToday, icon: ScanLine, hint: "At the point of care" },
+    { label: "Patients checked", value: HCP.patientsChecked, icon: Users, hint: "This shift" },
+    { label: "Recalls to review", value: HCP.openRecalls, icon: ShieldAlert, hint: `Relevant to ${HCP.specialty}` },
+  ];
+
+  return (
+    <AppShell title={`Welcome back, ${HCP.name}`} subtitle={`${HCP.facility} · ${HCP.ward}`}>
+      <div className="grid gap-4 sm:grid-cols-3">
+        {stats.map((s) => (
+          <Card key={s.label} className="rounded-2xl shadow-card">
+            <CardContent className="pt-6">
+              <div className="flex items-start justify-between">
+                <p className="text-sm font-medium text-muted-foreground">{s.label}</p>
+                <span className="flex size-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                  <s.icon className="size-4" />
+                </span>
+              </div>
+              <p className="mt-3 text-3xl font-semibold tracking-tight text-foreground">{s.value}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{s.hint}</p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        <Button asChild size="lg" className="h-14 justify-start text-base">
+          <Link to="/verify">
+            <ScanLine className="size-5" /> Quick scan
+          </Link>
+        </Button>
+        <Button asChild size="lg" variant="outline" className="h-14 justify-start text-base">
+          <Link to="/flag">
+            <Flag className="size-5" /> Quick flag
+          </Link>
+        </Button>
+      </div>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1.25fr_1fr]">
+        <Card className="rounded-2xl shadow-card">
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle className="text-base">Patient medication verification</CardTitle>
+            <Button asChild variant="ghost" size="sm">
+              <Link to="/history">View all</Link>
+            </Button>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {PATIENT_CHECKS.map((p) => (
+              <div
+                key={p.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-3"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-foreground">
+                    {p.patient} · {p.medication}
+                  </p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {p.caseRef} · {p.batch} · {p.checkedAt}
+                  </p>
+                </div>
+                <StatusBadge tone={VERDICT_META[p.status].tone}>
+                  {VERDICT_META[p.status].label}
+                </StatusBadge>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl shadow-card">
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle className="text-base">Recalls for {HCP.specialty}</CardTitle>
+            <Button asChild variant="ghost" size="sm">
+              <Link to="/recalls">Open</Link>
+            </Button>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {RECALL_ALERTS.slice(0, 3).map((r) => (
+              <div key={r.id} className="rounded-xl border border-border p-3">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-sm font-medium text-foreground">{r.medication}</p>
+                  <StatusBadge tone={r.specialty === HCP.specialty ? "danger" : "warning"}>
+                    {r.specialty === HCP.specialty ? "Your specialty" : r.specialty}
+                  </StatusBadge>
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {r.reason} · {r.date}
+                </p>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      </div>
+    </AppShell>
+  );
+}
+
 type Stat = { label: string; value: string; hint: string; icon: LucideIcon };
 
 const STATS: Record<RoleId, Stat[]> = {
