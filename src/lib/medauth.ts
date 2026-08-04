@@ -864,3 +864,41 @@ export const AUDIT_LOG: AuditEntry[] = [
   { id: "AUD-88185", timestamp: "2026-08-03 19:02", user: "t.silva@nma.gov", action: "Exported compliance report RPT-2026-07", actionType: "Data export", ip: "198.51.100.9" },
   { id: "AUD-88180", timestamp: "2026-08-03 16:44", user: "a.rahman@northside.health", action: "Signed in from new device", actionType: "Authentication", ip: "203.0.113.203" },
 ];
+
+/* ---------- Shared: notifications & profile ---------- */
+
+export type NotificationKind = "counterfeit" | "flag" | "sync" | "system";
+
+export type AppNotification = {
+  id: string;
+  kind: NotificationKind;
+  title: string;
+  body: string;
+  timestamp: string;
+  read: boolean;
+};
+
+export const NOTIFICATIONS: AppNotification[] = [
+  { id: "NT-9012", kind: "counterfeit", title: "Counterfeit alert — Atorvastatin 20 mg", body: "Batch ATV-2312-K confirmed counterfeit in Brisbane North, QLD.", timestamp: "2026-08-04 07:14", read: false },
+  { id: "NT-9008", kind: "flag", title: "Flag FLG-7891 moved to Under investigation", body: "The National Medicines Authority has opened an investigation into your report.", timestamp: "2026-08-04 06:52", read: false },
+  { id: "NT-9004", kind: "sync", title: "Offline scans synced", body: "6 offline verifications were written to the ledger successfully.", timestamp: "2026-08-04 05:30", read: false },
+  { id: "NT-8996", kind: "counterfeit", title: "Recall notice — Metformin 850 mg", body: "Batch MET-2309-C recalled for packaging integrity. Quarantine remaining stock.", timestamp: "2026-08-03 18:05", read: true },
+  { id: "NT-8990", kind: "flag", title: "Response received from WISSEN Pharma Works", body: "The manufacturer submitted a response to flag FB-2201.", timestamp: "2026-08-03 14:22", read: true },
+  { id: "NT-8984", kind: "sync", title: "Ledger sync confirmed", body: "All local records match ledger block 8,411,802.", timestamp: "2026-08-02 21:47", read: true },
+];
+
+export type Profile = {
+  name: string;
+  email: string;
+  region: string;
+};
+
+export const PROFILE_BY_ROLE: Record<RoleId, Profile> = {
+  manufacturer: { name: "Amara Osei", email: "amara.osei@wissen.com", region: "Queensland" },
+  distributor: { name: "Dev Patel", email: "dev.patel@wissen.com", region: "Queensland" },
+  pharmacy: { name: "Lena Fischer", email: "lena@greenfieldrx.com", region: "Greater Brisbane, QLD" },
+  hcp: { name: "Dr Aisha Rahman", email: "a.rahman@northside.health", region: "Greater Brisbane, QLD" },
+  consumer: { name: "Marcus Hale", email: "marcus.hale@mail.com", region: "Gold Coast, QLD" },
+  regulator: { name: "Tomas Silva", email: "t.silva@nma.gov", region: "National" },
+  admin: { name: "Priya Raman", email: "priya.raman@wissen.com", region: "National" },
+};

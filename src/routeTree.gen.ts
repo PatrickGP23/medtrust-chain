@@ -23,14 +23,17 @@ import { Route as IncidentsRouteImport } from './routes/incidents'
 import { Route as IntegrationsRouteImport } from './routes/integrations'
 import { Route as InventoryRouteImport } from './routes/inventory'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as OversightRouteImport } from './routes/oversight'
 import { Route as PermissionsRouteImport } from './routes/permissions'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProReportsRouteImport } from './routes/pro-reports'
 import { Route as ProductsRouteImport } from './routes/products'
+import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as RecallsRouteImport } from './routes/recalls'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as ScansRouteImport } from './routes/scans'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ShipmentsRouteImport } from './routes/shipments'
 import { Route as SupplyChainRouteImport } from './routes/supply-chain'
 import { Route as UsersRouteImport } from './routes/users'
@@ -106,6 +109,11 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OversightRoute = OversightRouteImport.update({
   id: '/oversight',
   path: '/oversight',
@@ -131,6 +139,11 @@ const ProductsRoute = ProductsRouteImport.update({
   path: '/products',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RecallsRoute = RecallsRouteImport.update({
   id: '/recalls',
   path: '/recalls',
@@ -144,6 +157,11 @@ const ReportsRoute = ReportsRouteImport.update({
 const ScansRoute = ScansRouteImport.update({
   id: '/scans',
   path: '/scans',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShipmentsRoute = ShipmentsRouteImport.update({
@@ -182,14 +200,17 @@ export interface FileRoutesByFullPath {
   '/integrations': typeof IntegrationsRoute
   '/inventory': typeof InventoryRoute
   '/login': typeof LoginRoute
+  '/notifications': typeof NotificationsRoute
   '/oversight': typeof OversightRoute
   '/permissions': typeof PermissionsRoute
   '/privacy': typeof PrivacyRoute
   '/pro-reports': typeof ProReportsRoute
   '/products': typeof ProductsRoute
+  '/profile': typeof ProfileRoute
   '/recalls': typeof RecallsRoute
   '/reports': typeof ReportsRoute
   '/scans': typeof ScansRoute
+  '/settings': typeof SettingsRoute
   '/shipments': typeof ShipmentsRoute
   '/supply-chain': typeof SupplyChainRoute
   '/users': typeof UsersRoute
@@ -210,14 +231,17 @@ export interface FileRoutesByTo {
   '/integrations': typeof IntegrationsRoute
   '/inventory': typeof InventoryRoute
   '/login': typeof LoginRoute
+  '/notifications': typeof NotificationsRoute
   '/oversight': typeof OversightRoute
   '/permissions': typeof PermissionsRoute
   '/privacy': typeof PrivacyRoute
   '/pro-reports': typeof ProReportsRoute
   '/products': typeof ProductsRoute
+  '/profile': typeof ProfileRoute
   '/recalls': typeof RecallsRoute
   '/reports': typeof ReportsRoute
   '/scans': typeof ScansRoute
+  '/settings': typeof SettingsRoute
   '/shipments': typeof ShipmentsRoute
   '/supply-chain': typeof SupplyChainRoute
   '/users': typeof UsersRoute
@@ -239,14 +263,17 @@ export interface FileRoutesById {
   '/integrations': typeof IntegrationsRoute
   '/inventory': typeof InventoryRoute
   '/login': typeof LoginRoute
+  '/notifications': typeof NotificationsRoute
   '/oversight': typeof OversightRoute
   '/permissions': typeof PermissionsRoute
   '/privacy': typeof PrivacyRoute
   '/pro-reports': typeof ProReportsRoute
   '/products': typeof ProductsRoute
+  '/profile': typeof ProfileRoute
   '/recalls': typeof RecallsRoute
   '/reports': typeof ReportsRoute
   '/scans': typeof ScansRoute
+  '/settings': typeof SettingsRoute
   '/shipments': typeof ShipmentsRoute
   '/supply-chain': typeof SupplyChainRoute
   '/users': typeof UsersRoute
@@ -269,14 +296,17 @@ export interface FileRouteTypes {
     | '/integrations'
     | '/inventory'
     | '/login'
+    | '/notifications'
     | '/oversight'
     | '/permissions'
     | '/privacy'
     | '/pro-reports'
     | '/products'
+    | '/profile'
     | '/recalls'
     | '/reports'
     | '/scans'
+    | '/settings'
     | '/shipments'
     | '/supply-chain'
     | '/users'
@@ -297,14 +327,17 @@ export interface FileRouteTypes {
     | '/integrations'
     | '/inventory'
     | '/login'
+    | '/notifications'
     | '/oversight'
     | '/permissions'
     | '/privacy'
     | '/pro-reports'
     | '/products'
+    | '/profile'
     | '/recalls'
     | '/reports'
     | '/scans'
+    | '/settings'
     | '/shipments'
     | '/supply-chain'
     | '/users'
@@ -325,14 +358,17 @@ export interface FileRouteTypes {
     | '/integrations'
     | '/inventory'
     | '/login'
+    | '/notifications'
     | '/oversight'
     | '/permissions'
     | '/privacy'
     | '/pro-reports'
     | '/products'
+    | '/profile'
     | '/recalls'
     | '/reports'
     | '/scans'
+    | '/settings'
     | '/shipments'
     | '/supply-chain'
     | '/users'
@@ -354,14 +390,17 @@ export interface RootRouteChildren {
   IntegrationsRoute: typeof IntegrationsRoute
   InventoryRoute: typeof InventoryRoute
   LoginRoute: typeof LoginRoute
+  NotificationsRoute: typeof NotificationsRoute
   OversightRoute: typeof OversightRoute
   PermissionsRoute: typeof PermissionsRoute
   PrivacyRoute: typeof PrivacyRoute
   ProReportsRoute: typeof ProReportsRoute
   ProductsRoute: typeof ProductsRoute
+  ProfileRoute: typeof ProfileRoute
   RecallsRoute: typeof RecallsRoute
   ReportsRoute: typeof ReportsRoute
   ScansRoute: typeof ScansRoute
+  SettingsRoute: typeof SettingsRoute
   ShipmentsRoute: typeof ShipmentsRoute
   SupplyChainRoute: typeof SupplyChainRoute
   UsersRoute: typeof UsersRoute
@@ -468,6 +507,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/oversight': {
       id: '/oversight'
       path: '/oversight'
@@ -503,6 +549,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/recalls': {
       id: '/recalls'
       path: '/recalls'
@@ -522,6 +575,13 @@ declare module '@tanstack/react-router' {
       path: '/scans'
       fullPath: '/scans'
       preLoaderRoute: typeof ScansRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/shipments': {
@@ -570,14 +630,17 @@ const rootRouteChildren: RootRouteChildren = {
   IntegrationsRoute: IntegrationsRoute,
   InventoryRoute: InventoryRoute,
   LoginRoute: LoginRoute,
+  NotificationsRoute: NotificationsRoute,
   OversightRoute: OversightRoute,
   PermissionsRoute: PermissionsRoute,
   PrivacyRoute: PrivacyRoute,
   ProReportsRoute: ProReportsRoute,
   ProductsRoute: ProductsRoute,
+  ProfileRoute: ProfileRoute,
   RecallsRoute: RecallsRoute,
   ReportsRoute: ReportsRoute,
   ScansRoute: ScansRoute,
+  SettingsRoute: SettingsRoute,
   ShipmentsRoute: ShipmentsRoute,
   SupplyChainRoute: SupplyChainRoute,
   UsersRoute: UsersRoute,
