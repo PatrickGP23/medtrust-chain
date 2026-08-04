@@ -8,6 +8,9 @@ import {
   Users,
   ScanLine,
   TrendingUp,
+  Flag,
+  BellRing,
+  History,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -27,6 +30,9 @@ import { useRole } from "@/lib/use-role";
 import {
   CONSUMER,
   CONSUMER_SCANS,
+  PHARMACY,
+  PHARMACY_SCANS,
+  REGIONAL_ALERTS,
   REPORTS,
   SCANS,
   SCAN_TREND,
@@ -132,6 +138,104 @@ function ConsumerDashboard() {
   );
 }
 
+function PharmacistDashboard() {
+  const stats = [
+    { label: "Today's scans", value: PHARMACY.todayScans, icon: ScanLine, hint: "Across the dispensary" },
+    { label: "Flags submitted", value: PHARMACY.flagsSubmitted, icon: Flag, hint: "This month" },
+    { label: "Regional alerts", value: PHARMACY.regionalAlerts, icon: BellRing, hint: "Active near you" },
+  ];
+  const actions = [
+    { label: "Scan Medication", to: "/verify", icon: ScanLine },
+    { label: "View Alerts", to: "/alerts", icon: BellRing },
+    { label: "Submit Flag", to: "/flag", icon: Flag },
+    { label: "Scan History", to: "/history", icon: History },
+  ] as const;
+
+  return (
+    <AppShell
+      title={`Welcome back, ${PHARMACY.name.split(" ")[0]}`}
+      subtitle={PHARMACY.pharmacy}
+    >
+      <div className="grid gap-4 sm:grid-cols-3">
+        {stats.map((s) => (
+          <Card key={s.label} className="rounded-2xl shadow-card">
+            <CardContent className="pt-6">
+              <div className="flex items-start justify-between">
+                <p className="text-sm font-medium text-muted-foreground">{s.label}</p>
+                <span className="flex size-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                  <s.icon className="size-4" />
+                </span>
+              </div>
+              <p className="mt-3 text-3xl font-semibold tracking-tight text-foreground">{s.value}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{s.hint}</p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {actions.map((a) => (
+          <Button key={a.label} asChild size="lg" variant={a.to === "/verify" ? "default" : "outline"} className="h-14 justify-start text-base">
+            <Link to={a.to}>
+              <a.icon className="size-5" /> {a.label}
+            </Link>
+          </Button>
+        ))}
+      </div>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+        <Card className="rounded-2xl shadow-card">
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle className="text-base">Recent dispensary scans</CardTitle>
+            <Button asChild variant="ghost" size="sm">
+              <Link to="/history">View all</Link>
+            </Button>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {PHARMACY_SCANS.slice(0, 5).map((s) => (
+              <div key={s.id} className="flex items-center justify-between gap-3 rounded-xl border border-border p-3">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-foreground">{s.product}</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {s.batch} · {s.date}
+                  </p>
+                </div>
+                <StatusBadge tone={VERDICT_META[s.status].tone}>
+                  {VERDICT_META[s.status].label}
+                </StatusBadge>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl shadow-card">
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle className="text-base">Counterfeit alerts in your region</CardTitle>
+            <Button asChild variant="ghost" size="sm">
+              <Link to="/alerts">Open</Link>
+            </Button>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {REGIONAL_ALERTS.map((a) => (
+              <div key={a.id} className="rounded-xl border border-border p-3">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-sm font-medium text-foreground">{a.product}</p>
+                  <StatusBadge tone={a.level === "High" ? "danger" : a.level === "Medium" ? "warning" : "neutral"}>
+                    {a.level}
+                  </StatusBadge>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {a.region} · {a.date}
+                </p>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      </div>
+    </AppShell>
+  );
+}
+
 type Stat = { label: string; value: string; hint: string; icon: LucideIcon };
 
 const STATS: Record<RoleId, Stat[]> = {
@@ -177,6 +281,7 @@ function DashboardPage() {
   const { role, roleId } = useRole();
 
   if (roleId === "consumer") return <ConsumerDashboard />;
+  if (roleId === "pharmacy") return <PharmacistDashboard />;
 
   return (
     <AppShell
