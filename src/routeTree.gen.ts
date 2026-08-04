@@ -33,6 +33,7 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as RecallsRouteImport } from './routes/recalls'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as ScansRouteImport } from './routes/scans'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ShipmentsRouteImport } from './routes/shipments'
 import { Route as SupplyChainRouteImport } from './routes/supply-chain'
 import { Route as UsersRouteImport } from './routes/users'
@@ -158,6 +159,11 @@ const ScansRoute = ScansRouteImport.update({
   path: '/scans',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShipmentsRoute = ShipmentsRouteImport.update({
   id: '/shipments',
   path: '/shipments',
@@ -204,6 +210,7 @@ export interface FileRoutesByFullPath {
   '/recalls': typeof RecallsRoute
   '/reports': typeof ReportsRoute
   '/scans': typeof ScansRoute
+  '/settings': typeof SettingsRoute
   '/shipments': typeof ShipmentsRoute
   '/supply-chain': typeof SupplyChainRoute
   '/users': typeof UsersRoute
@@ -234,6 +241,7 @@ export interface FileRoutesByTo {
   '/recalls': typeof RecallsRoute
   '/reports': typeof ReportsRoute
   '/scans': typeof ScansRoute
+  '/settings': typeof SettingsRoute
   '/shipments': typeof ShipmentsRoute
   '/supply-chain': typeof SupplyChainRoute
   '/users': typeof UsersRoute
@@ -265,6 +273,7 @@ export interface FileRoutesById {
   '/recalls': typeof RecallsRoute
   '/reports': typeof ReportsRoute
   '/scans': typeof ScansRoute
+  '/settings': typeof SettingsRoute
   '/shipments': typeof ShipmentsRoute
   '/supply-chain': typeof SupplyChainRoute
   '/users': typeof UsersRoute
@@ -297,6 +306,7 @@ export interface FileRouteTypes {
     | '/recalls'
     | '/reports'
     | '/scans'
+    | '/settings'
     | '/shipments'
     | '/supply-chain'
     | '/users'
@@ -327,6 +337,7 @@ export interface FileRouteTypes {
     | '/recalls'
     | '/reports'
     | '/scans'
+    | '/settings'
     | '/shipments'
     | '/supply-chain'
     | '/users'
@@ -357,6 +368,7 @@ export interface FileRouteTypes {
     | '/recalls'
     | '/reports'
     | '/scans'
+    | '/settings'
     | '/shipments'
     | '/supply-chain'
     | '/users'
@@ -388,6 +400,7 @@ export interface RootRouteChildren {
   RecallsRoute: typeof RecallsRoute
   ReportsRoute: typeof ReportsRoute
   ScansRoute: typeof ScansRoute
+  SettingsRoute: typeof SettingsRoute
   ShipmentsRoute: typeof ShipmentsRoute
   SupplyChainRoute: typeof SupplyChainRoute
   UsersRoute: typeof UsersRoute
@@ -564,6 +577,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ScansRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shipments': {
       id: '/shipments'
       path: '/shipments'
@@ -620,6 +640,7 @@ const rootRouteChildren: RootRouteChildren = {
   RecallsRoute: RecallsRoute,
   ReportsRoute: ReportsRoute,
   ScansRoute: ScansRoute,
+  SettingsRoute: SettingsRoute,
   ShipmentsRoute: ShipmentsRoute,
   SupplyChainRoute: SupplyChainRoute,
   UsersRoute: UsersRoute,

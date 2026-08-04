@@ -61,7 +61,7 @@ function SettingsPage() {
                 </div>
                 <Switch
                   id={t.id}
-                  checked={state[t.id]}
+                  checked={state[t.id] ?? false}
                   onCheckedChange={(v) => {
                     setState((s) => ({ ...s, [t.id]: v }));
                     toast.success("Preference saved.");
