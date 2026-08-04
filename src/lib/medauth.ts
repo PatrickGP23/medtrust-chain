@@ -100,6 +100,10 @@ const ITEM = {
   products: { label: "Products", to: "/products", icon: Pill },
   supplyChain: { label: "Supply Chain Events", to: "/supply-chain", icon: Workflow },
   batchAlerts: { label: "Flagged Batch Alerts", to: "/batch-alerts", icon: ShieldAlert },
+  incidents: { label: "Incident Management", to: "/incidents", icon: Flag },
+  alertMgmt: { label: "Alert Management", to: "/alert-management", icon: BellRing },
+  compliance: { label: "Compliance Reports", to: "/compliance", icon: FileText },
+  oversight: { label: "User Oversight", to: "/oversight", icon: Users },
 } satisfies Record<string, NavItem>;
 
 export const NAV_BY_ROLE: Record<RoleId, NavItem[]> = {
@@ -115,9 +119,16 @@ export const NAV_BY_ROLE: Record<RoleId, NavItem[]> = {
   pharmacy: [ITEM.dashboard, ITEM.scanVerify, ITEM.flag, ITEM.alerts, ITEM.history, ITEM.inventory],
   hcp: [ITEM.dashboard, ITEM.scanVerify, ITEM.recalls, ITEM.proReports, ITEM.flag, ITEM.history],
   consumer: [ITEM.dashboard, ITEM.scanVerify, ITEM.history, ITEM.privacy],
-  regulator: [ITEM.dashboard, ITEM.reports, ITEM.batches, ITEM.scans],
+  regulator: [
+    ITEM.dashboard,
+    ITEM.incidents,
+    ITEM.alertMgmt,
+    ITEM.compliance,
+    ITEM.oversight,
+  ],
   admin: [ITEM.dashboard, ITEM.users, ITEM.batches, ITEM.reports, ITEM.scans],
 };
+
 
 
 export type VerdictStatus =
