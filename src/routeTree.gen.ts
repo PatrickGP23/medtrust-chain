@@ -16,6 +16,7 @@ import { Route as BatchesRouteImport } from './routes/batches'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as FlagRouteImport } from './routes/flag'
 import { Route as HistoryRouteImport } from './routes/history'
+import { Route as IncidentsRouteImport } from './routes/incidents'
 import { Route as InventoryRouteImport } from './routes/inventory'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -62,6 +63,11 @@ const FlagRoute = FlagRouteImport.update({
 const HistoryRoute = HistoryRouteImport.update({
   id: '/history',
   path: '/history',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IncidentsRoute = IncidentsRouteImport.update({
+  id: '/incidents',
+  path: '/incidents',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InventoryRoute = InventoryRouteImport.update({
@@ -133,6 +139,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRoute
   '/flag': typeof FlagRoute
   '/history': typeof HistoryRoute
+  '/incidents': typeof IncidentsRoute
   '/inventory': typeof InventoryRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
@@ -154,6 +161,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardRoute
   '/flag': typeof FlagRoute
   '/history': typeof HistoryRoute
+  '/incidents': typeof IncidentsRoute
   '/inventory': typeof InventoryRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
@@ -176,6 +184,7 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRoute
   '/flag': typeof FlagRoute
   '/history': typeof HistoryRoute
+  '/incidents': typeof IncidentsRoute
   '/inventory': typeof InventoryRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
@@ -199,6 +208,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/flag'
     | '/history'
+    | '/incidents'
     | '/inventory'
     | '/login'
     | '/privacy'
@@ -220,6 +230,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/flag'
     | '/history'
+    | '/incidents'
     | '/inventory'
     | '/login'
     | '/privacy'
@@ -241,6 +252,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/flag'
     | '/history'
+    | '/incidents'
     | '/inventory'
     | '/login'
     | '/privacy'
@@ -263,6 +275,7 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRoute
   FlagRoute: typeof FlagRoute
   HistoryRoute: typeof HistoryRoute
+  IncidentsRoute: typeof IncidentsRoute
   InventoryRoute: typeof InventoryRoute
   LoginRoute: typeof LoginRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -326,6 +339,13 @@ declare module '@tanstack/react-router' {
       path: '/history'
       fullPath: '/history'
       preLoaderRoute: typeof HistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/incidents': {
+      id: '/incidents'
+      path: '/incidents'
+      fullPath: '/incidents'
+      preLoaderRoute: typeof IncidentsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/inventory': {
@@ -423,6 +443,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRoute,
   FlagRoute: FlagRoute,
   HistoryRoute: HistoryRoute,
+  IncidentsRoute: IncidentsRoute,
   InventoryRoute: InventoryRoute,
   LoginRoute: LoginRoute,
   PrivacyRoute: PrivacyRoute,
