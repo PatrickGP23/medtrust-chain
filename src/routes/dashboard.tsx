@@ -388,6 +388,7 @@ function DashboardPage() {
 
   if (roleId === "consumer") return <ConsumerDashboard />;
   if (roleId === "pharmacy") return <PharmacistDashboard />;
+  if (roleId === "hcp") return <HcpDashboard />;
 
   return (
     <AppShell
