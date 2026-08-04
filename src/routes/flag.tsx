@@ -134,6 +134,7 @@ function FlagPage() {
                   onChange={(e) => setLocation(e.target.value)}
                   required
                 />
+                <LocationPrecisionNote />
               </div>
             </div>
 
