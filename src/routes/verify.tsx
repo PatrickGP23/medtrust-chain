@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { StatusBadge } from "@/components/status-badge";
+import { HowVerified } from "@/components/how-verified";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -380,6 +381,8 @@ function ResultCard({
             batch={result.kind === "found" ? result.pack.batch : ""}
           />
         ) : null}
+
+        <HowVerified offline={Boolean(result.offline)} />
 
         {showChain && result.kind === "found" ? (
           <ol className="mt-5 space-y-3 rounded-xl border border-border bg-muted/40 p-4">

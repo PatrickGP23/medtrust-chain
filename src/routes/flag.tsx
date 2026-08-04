@@ -2,6 +2,7 @@ import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { CheckCircle2, Flag, Upload, X } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
+import { LocationPrecisionNote } from "@/components/location-precision-note";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

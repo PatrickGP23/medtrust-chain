@@ -4,6 +4,7 @@ import { useRole } from "@/lib/use-role";
 import { useNotifications } from "@/lib/use-notifications";
 import { NAV_BY_ROLE, PROFILE_BY_ROLE, ROLES, type RoleId } from "@/lib/medauth";
 import { Badge } from "@/components/ui/badge";
+import { ConsentBanner } from "@/components/consent-banner";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -31,6 +32,7 @@ export function AppShell({
 
   return (
     <div className="flex min-h-screen w-full bg-background">
+      <ConsentBanner />
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground md:flex">
         <div className="flex items-center gap-2.5 border-b border-sidebar-border px-5 py-5">
           <span className="flex size-9 items-center justify-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground">
