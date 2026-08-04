@@ -8,6 +8,8 @@ import {
   Users,
   History,
   Lock,
+  Flag,
+  BellRing,
   type LucideIcon,
 } from "lucide-react";
 
@@ -79,12 +81,14 @@ const ITEM = {
   scanVerify: { label: "Scan & Verify", to: "/verify", icon: ScanLine },
   history: { label: "Verification History", to: "/history", icon: History },
   privacy: { label: "Privacy Settings", to: "/privacy", icon: Lock },
+  flag: { label: "Submit Flag", to: "/flag", icon: Flag },
+  alerts: { label: "Regional Alerts", to: "/alerts", icon: BellRing },
 } satisfies Record<string, NavItem>;
 
 export const NAV_BY_ROLE: Record<RoleId, NavItem[]> = {
   manufacturer: [ITEM.dashboard, ITEM.batches, ITEM.shipments, ITEM.reports, ITEM.scans],
   distributor: [ITEM.dashboard, ITEM.shipments, ITEM.inventory, ITEM.scans],
-  pharmacy: [ITEM.dashboard, ITEM.inventory, ITEM.verify, ITEM.scans],
+  pharmacy: [ITEM.dashboard, ITEM.scanVerify, ITEM.flag, ITEM.alerts, ITEM.history, ITEM.inventory],
   consumer: [ITEM.dashboard, ITEM.scanVerify, ITEM.history, ITEM.privacy],
   regulator: [ITEM.dashboard, ITEM.reports, ITEM.batches, ITEM.scans],
   admin: [ITEM.dashboard, ITEM.users, ITEM.batches, ITEM.reports, ITEM.scans],
@@ -319,4 +323,56 @@ export const SCAN_TREND = [
   { month: "Dec", authentic: 2610, flagged: 44 },
   { month: "Jan", authentic: 3120, flagged: 57 },
   { month: "Feb", authentic: 1180, flagged: 19 },
+];
+
+/* ---------- Pharmacist ---------- */
+
+export const PHARMACY = {
+  name: "Lena Fischer",
+  pharmacy: "Greenfield Pharmacy",
+  location: "412 Boundary St, Brisbane, QLD 4000",
+  todayScans: 86,
+  flagsSubmitted: 4,
+  regionalAlerts: 3,
+};
+
+export const MANUFACTURER_ADDRESSES: Record<string, string> = {
+  "WISSEN Pharma Works": "Plot 12, Northgate Industrial Park, Brisbane, QLD 4013, Australia",
+  "Unregistered source": "No registered address on the MedAuth ledger",
+};
+
+export type RegionalAlert = {
+  id: string;
+  product: string;
+  region: string;
+  level: "Low" | "Medium" | "High";
+  date: string;
+  detail: string;
+};
+
+export const REGIONAL_ALERTS: RegionalAlert[] = [
+  { id: "AL-3312", product: "Atorvastatin 20 mg", region: "Brisbane North, QLD", level: "High", date: "2026-08-02", detail: "14 packs with cloned serials seized at two retail outlets." },
+  { id: "AL-3308", product: "Metformin 850 mg", region: "Gold Coast, QLD", level: "Medium", date: "2026-07-28", detail: "Recalled batch MET-2309-C still circulating — quarantine on sight." },
+  { id: "AL-3301", product: "Azithromycin 250 mg", region: "Ipswich, QLD", level: "Low", date: "2026-07-19", detail: "Single unverifiable pack reported; investigation open." },
+];
+
+export type PharmacyScan = {
+  id: string;
+  date: string;
+  product: string;
+  batch: string;
+  barcode: string;
+  manufacturer: string;
+  expiry: string;
+  supplier: string;
+  status: VerdictStatus;
+};
+
+export const PHARMACY_SCANS: PharmacyScan[] = [
+  { id: "PS-7741", date: "2026-08-04 09:02", product: "Amoxicillin 500 mg", batch: "AMX-2401-A", barcode: "8901234567890", manufacturer: "WISSEN Pharma Works", expiry: "2028-01-13", supplier: "WISSEN Logistics", status: "authentic" },
+  { id: "PS-7740", date: "2026-08-04 08:47", product: "Atorvastatin 20 mg", batch: "ATV-2312-K", barcode: "8909999000111", manufacturer: "Unregistered source", expiry: "2027-12-01", supplier: "Unknown", status: "counterfeit" },
+  { id: "PS-7736", date: "2026-08-03 16:20", product: "Metformin 850 mg", batch: "MET-2309-C", barcode: "8905550123456", manufacturer: "WISSEN Pharma Works", expiry: "2027-09-07", supplier: "WISSEN Logistics", status: "recalled" },
+  { id: "PS-7733", date: "2026-08-03 11:05", product: "Ibuprofen 400 mg", batch: "IBU-2402-D", barcode: "8903334445556", manufacturer: "WISSEN Pharma Works", expiry: "2028-01-31", supplier: "WISSEN Logistics", status: "authentic" },
+  { id: "PS-7729", date: "2026-08-02 15:41", product: "Vitamin D3 1000 IU", batch: "VD3-2404-P", barcode: "8907777333222", manufacturer: "Not enrolled", expiry: "—", supplier: "Riverbend Wholesale", status: "unverifiable" },
+  { id: "PS-7725", date: "2026-08-02 09:18", product: "Paracetamol 1 g", batch: "PCM-2205-B", barcode: "8901111222333", manufacturer: "WISSEN Pharma Works", expiry: "2026-05-10", supplier: "WISSEN Logistics", status: "expired" },
 ];

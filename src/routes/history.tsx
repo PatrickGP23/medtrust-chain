@@ -14,7 +14,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { CONSUMER_SCANS, VERDICT_META } from "@/lib/medauth";
+import { useRole } from "@/lib/use-role";
+import {
+  CONSUMER_SCANS,
+  PHARMACY_SCANS,
+  VERDICT_META,
+  type ConsumerScan,
+  type PharmacyScan,
+} from "@/lib/medauth";
 
 export const Route = createFileRoute("/history")({
   head: () => ({
@@ -38,12 +45,17 @@ export const Route = createFileRoute("/history")({
 const FILTERS = ["All", "Authentic", "Counterfeit", "Unverifiable"] as const;
 
 function HistoryPage() {
+  const { roleId } = useRole();
+  const pharmacist = roleId === "pharmacy";
+  const source: Array<ConsumerScan | PharmacyScan> = pharmacist
+    ? PHARMACY_SCANS
+    : CONSUMER_SCANS;
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
   const [query, setQuery] = useState("");
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return CONSUMER_SCANS.filter((s) => {
+    return source.filter((s) => {
       const matchFilter =
         filter === "All" ||
         (filter === "Authentic" && s.status === "authentic") ||
@@ -57,10 +69,17 @@ function HistoryPage() {
         s.barcode.includes(q);
       return matchFilter && matchQuery;
     });
-  }, [filter, query]);
+  }, [filter, query, source]);
 
   return (
-    <AppShell title="Verification history" subtitle="Every pack you have checked with MedAuth.">
+    <AppShell
+      title={pharmacist ? "Scan history" : "Verification history"}
+      subtitle={
+        pharmacist
+          ? "Every pack scanned at your pharmacy, with full batch data."
+          : "Every pack you have checked with MedAuth."
+      }
+    >
       <Card className="rounded-2xl shadow-card">
         <CardHeader className="gap-4">
           <CardTitle className="text-base">My verifications</CardTitle>
@@ -101,6 +120,13 @@ function HistoryPage() {
                 <TableHead>Date</TableHead>
                 <TableHead>Medication</TableHead>
                 <TableHead>Batch</TableHead>
+                {pharmacist ? (
+                  <>
+                    <TableHead>Manufacturer</TableHead>
+                    <TableHead>Expiry</TableHead>
+                    <TableHead>Supplier</TableHead>
+                  </>
+                ) : null}
                 <TableHead>Result</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
@@ -111,6 +137,13 @@ function HistoryPage() {
                   <TableCell className="whitespace-nowrap text-muted-foreground">{s.date}</TableCell>
                   <TableCell className="font-medium">{s.product}</TableCell>
                   <TableCell className="font-mono text-xs">{s.batch}</TableCell>
+                  {"manufacturer" in s ? (
+                    <>
+                      <TableCell className="text-muted-foreground">{s.manufacturer}</TableCell>
+                      <TableCell className="whitespace-nowrap text-muted-foreground">{s.expiry}</TableCell>
+                      <TableCell className="text-muted-foreground">{s.supplier}</TableCell>
+                    </>
+                  ) : null}
                   <TableCell>
                     <StatusBadge tone={VERDICT_META[s.status].tone}>
                       {VERDICT_META[s.status].label}
@@ -125,7 +158,7 @@ function HistoryPage() {
               ))}
               {rows.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={5} className="py-10 text-center text-muted-foreground">
+                  <TableCell colSpan={pharmacist ? 8 : 5} className="py-10 text-center text-muted-foreground">
                     No verifications match your filters.
                   </TableCell>
                 </TableRow>

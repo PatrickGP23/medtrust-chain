@@ -9,6 +9,9 @@ import {
   WifiOff,
   Link2,
   RefreshCw,
+  Upload,
+  Factory,
+  Boxes,
 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { StatusBadge } from "@/components/status-badge";
@@ -17,7 +20,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { lookupPack, PACKS, VERDICT_META, type PackRecord } from "@/lib/medauth";
+import { Textarea } from "@/components/ui/textarea";
+import { useRole } from "@/lib/use-role";
+import {
+  lookupPack,
+  MANUFACTURER_ADDRESSES,
+  PACKS,
+  VERDICT_META,
+  type PackRecord,
+} from "@/lib/medauth";
 
 export const Route = createFileRoute("/verify")({
   head: () => ({
@@ -47,6 +58,8 @@ function nowStamp() {
 }
 
 function VerifyScreen() {
+  const { roleId } = useRole();
+  const pharmacist = roleId === "pharmacy";
   const [code, setCode] = useState("");
   const [result, setResult] = useState<Result | null>(null);
   const [busy, setBusy] = useState(false);
@@ -161,6 +174,7 @@ function VerifyScreen() {
 
             {result ? (
               <ResultCard
+                pharmacist={pharmacist}
                 result={result}
                 flagged={flagged}
                 onFlag={() => setFlagged(true)}
@@ -199,7 +213,9 @@ function ResultCard({
   onFlag,
   showChain,
   onToggleChain,
+  pharmacist,
 }: {
+  pharmacist: boolean;
   result: Result;
   flagged: boolean;
   onFlag: () => void;
@@ -279,6 +295,10 @@ function ResultCard({
           ))}
         </dl>
 
+        {pharmacist && result.kind === "found" ? (
+          <PharmacistPanel pack={result.pack} />
+        ) : null}
+
         {result.offline ? (
           <p className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
             <RefreshCw className="size-3.5" /> Results will sync when you reconnect.
@@ -293,7 +313,9 @@ function ResultCard({
               className="inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"
             >
               <Link2 className="size-4" />
-              {showChain ? "Hide supply chain history" : "View supply chain history"}
+              {showChain
+                ? "Hide detailed blockchain record"
+                : "View detailed blockchain record"}
             </button>
           ) : null}
           <Button
@@ -303,9 +325,16 @@ function ResultCard({
             className="ml-auto"
           >
             <Flag className="size-4" />
-            {flagged ? "Flagged for review" : "Flag this medication"}
+            {flagged ? "Flag details below" : "Flag as counterfeit"}
           </Button>
         </div>
+
+        {pharmacist && flagged ? (
+          <FlagPanel
+            product={result.kind === "found" ? result.pack.product : "Unknown medication"}
+            batch={result.kind === "found" ? result.pack.batch : ""}
+          />
+        ) : null}
 
         {showChain && result.kind === "found" ? (
           <ol className="mt-5 space-y-3 rounded-xl border border-border bg-muted/40 p-4">
@@ -328,6 +357,85 @@ function ResultCard({
           Open verification history
         </Link>
       </p>
+    </div>
+  );
+}
+
+function PharmacistPanel({ pack }: { pack: PackRecord }) {
+  const address = MANUFACTURER_ADDRESSES[pack.manufacturer] ?? "Address not on ledger";
+  const first = pack.chain[0];
+  const last = pack.chain[pack.chain.length - 1];
+
+  return (
+    <div className="mt-5 grid gap-4 sm:grid-cols-2">
+      <div className="rounded-xl border border-border bg-muted/40 p-4">
+        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+          <Boxes className="size-3.5" /> Full batch details
+        </p>
+        <dl className="mt-3 space-y-1.5 text-sm">
+          {[
+            ["Batch", pack.batch],
+            ["Strength", pack.strength],
+            ["Manufactured", pack.manufactured],
+            ["Expiry", pack.expiry],
+            ["Ledger status", VERDICT_META[pack.status].label],
+          ].map(([k, v]) => (
+            <div key={k} className="flex justify-between gap-3">
+              <dt className="text-muted-foreground">{k}</dt>
+              <dd className="font-medium text-foreground">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <div className="rounded-xl border border-border bg-muted/40 p-4">
+        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+          <Factory className="size-3.5" /> Manufacturer & supply chain
+        </p>
+        <p className="mt-3 text-sm font-medium text-foreground">{pack.manufacturer}</p>
+        <p className="text-sm text-muted-foreground">{address}</p>
+        <p className="mt-3 text-sm text-muted-foreground">
+          {pack.chain.length} custody event{pack.chain.length === 1 ? "" : "s"} recorded
+          {first ? ` — first: ${first.stage} by ${first.actor}` : ""}
+          {last && last !== first ? `, latest: ${last.stage} by ${last.actor}.` : "."}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function FlagPanel({ product, batch }: { product: string; batch: string }) {
+  const [notes, setNotes] = useState("");
+  const [photos, setPhotos] = useState<string[]>([]);
+
+  return (
+    <div className="mt-5 space-y-3 rounded-xl border border-destructive/25 bg-destructive-soft p-4">
+      <p className="text-sm font-semibold text-destructive">Flag as counterfeit</p>
+      <Textarea
+        value={notes}
+        maxLength={600}
+        onChange={(e) => setNotes(e.target.value)}
+        rows={3}
+        placeholder="Notes — packaging, seal, print quality, supplier…"
+        aria-label="Counterfeit notes"
+      />
+      <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-border bg-card px-3 py-2.5 text-xs text-muted-foreground hover:border-primary hover:text-primary">
+        <Upload className="size-3.5" />
+        {photos.length > 0 ? `${photos.length} photo(s) attached` : "Attach photos"}
+        <input
+          type="file"
+          accept="image/*"
+          multiple
+          className="hidden"
+          onChange={(e) =>
+            setPhotos(Array.from(e.target.files ?? []).map((f) => f.name))
+          }
+        />
+      </label>
+      <Button asChild variant="destructive" size="sm">
+        <Link to="/flag" search={{ product, batch }}>
+          Continue to full flag form
+        </Link>
+      </Button>
     </div>
   );
 }
