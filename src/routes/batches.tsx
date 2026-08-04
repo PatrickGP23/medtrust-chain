@@ -24,7 +24,14 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { toast } from "sonner";
-import { BATCHES, PHARMA_BATCHES, PRODUCTS, type PharmaBatch } from "@/lib/medauth";
+import { cn } from "@/lib/utils";
+import {
+  BATCHES,
+  PHARMA_BATCHES,
+  PRODUCTS,
+  SUPPLY_EVENTS,
+  type PharmaBatch,
+} from "@/lib/medauth";
 import { useRole } from "@/lib/use-role";
 
 export const Route = createFileRoute("/batches")({
@@ -148,8 +155,13 @@ function PharmaBatches() {
             </TableHeader>
             <TableBody>
               {batches.map((b) => (
-                <TableRow key={b.id}>
-                  <TableCell className="font-mono text-xs">{b.id}</TableCell>
+                <TableRow key={b.id} className="cursor-pointer" onClick={() => setViewing(b)}>
+                  <TableCell className="font-mono text-xs">
+                    <span className="flex items-center gap-2">
+                      <StatusDot status={b.status} />
+                      {b.id}
+                    </span>
+                  </TableCell>
                   <TableCell className="font-medium">{b.product}</TableCell>
                   <TableCell className="text-muted-foreground">{b.manufactured}</TableCell>
                   <TableCell className="text-muted-foreground">{b.expiry}</TableCell>
@@ -158,7 +170,14 @@ function PharmaBatches() {
                   </TableCell>
                   <TableCell className="font-mono text-xs">{b.barcode}</TableCell>
                   <TableCell className="text-right">
-                    <Button variant="outline" size="sm" onClick={() => setViewing(b)}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setViewing(b);
+                      }}
+                    >
                       View
                     </Button>
                   </TableCell>
@@ -227,12 +246,16 @@ function PharmaBatches() {
       </Dialog>
 
       <Dialog open={!!viewing} onOpenChange={(o) => !o && setViewing(null)}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>{viewing?.id}</DialogTitle>
+            <DialogTitle className="flex items-center gap-2">
+              {viewing ? <StatusDot status={viewing.status} /> : null}
+              {viewing?.id}
+            </DialogTitle>
             <DialogDescription>{viewing?.product}</DialogDescription>
           </DialogHeader>
-          <dl className="space-y-3 text-sm">
+
+          <dl className="grid gap-3 rounded-xl border border-border bg-muted/40 p-4 text-sm sm:grid-cols-2">
             {[
               ["Manufactured", viewing?.manufactured],
               ["Expiry", viewing?.expiry],
@@ -247,8 +270,54 @@ function PharmaBatches() {
               </div>
             ))}
           </dl>
+
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+              Full supply chain record
+            </p>
+            {viewing && (SUPPLY_EVENTS[viewing.id]?.length ?? 0) > 0 ? (
+              <ol className="mt-3 space-y-3">
+                {SUPPLY_EVENTS[viewing.id]!.map((e) => (
+                  <li key={e.id} className="rounded-xl border border-border p-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-sm font-semibold text-foreground">
+                        {e.stage} · {e.type}
+                      </p>
+                      <span className="text-xs text-muted-foreground">{e.timestamp}</span>
+                    </div>
+                    <p className="text-sm text-muted-foreground">{e.location}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{e.notes}</p>
+                    <p className="mt-1.5 font-mono text-[11px] text-muted-foreground">{e.hash}</p>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="mt-3 rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
+                No custody events recorded on the ledger for this batch yet.
+              </p>
+            )}
+          </div>
         </DialogContent>
       </Dialog>
+
     </AppShell>
+  );
+}
+
+const DOT_TONES: Record<PharmaBatch["status"], { className: string; label: string }> = {
+  Active: { className: "bg-accent", label: "Active" },
+  Flagged: { className: "bg-destructive animate-pulse", label: "Flagged" },
+  Recalled: { className: "bg-destructive", label: "Recalled" },
+  Expired: { className: "bg-muted-foreground", label: "Expired" },
+};
+
+function StatusDot({ status }: { status: PharmaBatch["status"] }) {
+  const tone = DOT_TONES[status];
+  return (
+    <span
+      className={cn("inline-block size-2.5 shrink-0 rounded-full", tone.className)}
+      title={tone.label}
+      aria-hidden="true"
+    />
   );
 }

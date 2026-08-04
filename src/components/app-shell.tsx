@@ -88,7 +88,6 @@ function OfflineBanner() {
           ? `Offline mode — cached results only. ${pending} item${pending === 1 ? "" : "s"} pending sync.`
           : `Syncing ${pending} item${pending === 1 ? "" : "s"}…`}
       </p>
-      {!offline && pending > 0 ? null : null}
       {offline && pending > 0 ? (
         <button
           type="button"
