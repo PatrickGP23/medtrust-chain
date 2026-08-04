@@ -15,7 +15,13 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useRole } from "@/lib/use-role";
-import { CONSUMER_SCANS, PHARMACY_SCANS, VERDICT_META } from "@/lib/medauth";
+import {
+  CONSUMER_SCANS,
+  PHARMACY_SCANS,
+  VERDICT_META,
+  type ConsumerScan,
+  type PharmacyScan,
+} from "@/lib/medauth";
 
 export const Route = createFileRoute("/history")({
   head: () => ({
@@ -41,7 +47,9 @@ const FILTERS = ["All", "Authentic", "Counterfeit", "Unverifiable"] as const;
 function HistoryPage() {
   const { roleId } = useRole();
   const pharmacist = roleId === "pharmacy";
-  const source = pharmacist ? PHARMACY_SCANS : CONSUMER_SCANS;
+  const source: Array<ConsumerScan | PharmacyScan> = pharmacist
+    ? PHARMACY_SCANS
+    : CONSUMER_SCANS;
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
   const [query, setQuery] = useState("");
 
@@ -129,7 +137,7 @@ function HistoryPage() {
                   <TableCell className="whitespace-nowrap text-muted-foreground">{s.date}</TableCell>
                   <TableCell className="font-medium">{s.product}</TableCell>
                   <TableCell className="font-mono text-xs">{s.batch}</TableCell>
-                  {pharmacist && "manufacturer" in s ? (
+                  {"manufacturer" in s ? (
                     <>
                       <TableCell className="text-muted-foreground">{s.manufacturer}</TableCell>
                       <TableCell className="whitespace-nowrap text-muted-foreground">{s.expiry}</TableCell>
