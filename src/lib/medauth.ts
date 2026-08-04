@@ -100,6 +100,10 @@ const ITEM = {
   products: { label: "Products", to: "/products", icon: Pill },
   supplyChain: { label: "Supply Chain Events", to: "/supply-chain", icon: Workflow },
   batchAlerts: { label: "Flagged Batch Alerts", to: "/batch-alerts", icon: ShieldAlert },
+  incidents: { label: "Incident Management", to: "/incidents", icon: Flag },
+  alertMgmt: { label: "Alert Management", to: "/alert-management", icon: BellRing },
+  compliance: { label: "Compliance Reports", to: "/compliance", icon: FileText },
+  oversight: { label: "User Oversight", to: "/oversight", icon: Users },
 } satisfies Record<string, NavItem>;
 
 export const NAV_BY_ROLE: Record<RoleId, NavItem[]> = {
@@ -115,9 +119,16 @@ export const NAV_BY_ROLE: Record<RoleId, NavItem[]> = {
   pharmacy: [ITEM.dashboard, ITEM.scanVerify, ITEM.flag, ITEM.alerts, ITEM.history, ITEM.inventory],
   hcp: [ITEM.dashboard, ITEM.scanVerify, ITEM.recalls, ITEM.proReports, ITEM.flag, ITEM.history],
   consumer: [ITEM.dashboard, ITEM.scanVerify, ITEM.history, ITEM.privacy],
-  regulator: [ITEM.dashboard, ITEM.reports, ITEM.batches, ITEM.scans],
+  regulator: [
+    ITEM.dashboard,
+    ITEM.incidents,
+    ITEM.alertMgmt,
+    ITEM.compliance,
+    ITEM.oversight,
+  ],
   admin: [ITEM.dashboard, ITEM.users, ITEM.batches, ITEM.reports, ITEM.scans],
 };
+
 
 
 export type VerdictStatus =
@@ -544,4 +555,172 @@ export const FLAGGED_BATCH_ALERTS: FlaggedBatchAlert[] = [
   { id: "FB-2201", batch: "ATV-2312-K", product: "Atorvastatin 20 mg", flaggedBy: "Lena Fischer", role: "Pharmacist", location: "Greenfield Pharmacy, Brisbane QLD", date: "2026-08-02", severity: "High", description: "14 packs presented with duplicate serial numbers and a mismatched holographic seal. Stock quarantined on site." },
   { id: "FB-2196", batch: "MET-2309-C", product: "Metformin 850 mg", flaggedBy: "Tomas Silva", role: "Regulator", location: "National Medicines Authority, Sydney NSW", date: "2026-07-28", severity: "High", description: "Recalled batch still circulating in Gold Coast retail outlets three weeks after recall notice." },
   { id: "FB-2188", batch: "IBU-2402-D", product: "Ibuprofen 400 mg", flaggedBy: "Dr Aisha Rahman", role: "Healthcare Professional", location: "Northside Hospital, Ward 4B", date: "2026-07-19", severity: "Medium", description: "Carton print quality inconsistent with prior deliveries; serials verified authentic on the ledger." },
+];
+
+/* ---------- Regulatory Officer / Agency ---------- */
+
+export const REGULATOR = {
+  name: "Tomas Silva",
+  agency: "National Medicines Authority",
+  title: "Senior Regulatory Officer · Enforcement Division",
+  flagsThisMonth: 47,
+  openInvestigations: 12,
+  alertsIssued: 8,
+  reportsGenerated: 5,
+};
+
+export type IncidentStatus = "Open" | "Under investigation" | "Resolved" | "Escalated";
+
+export type Incident = {
+  id: string;
+  medication: string;
+  batch: string;
+  flaggedBy: string;
+  flaggedByRole: string;
+  location: string;
+  date: string;
+  severity: "Low" | "Medium" | "High";
+  status: IncidentStatus;
+  description: string;
+  chain: { stage: string; actor: string; timestamp: string; hash: string }[];
+  companyResponse: string | null;
+};
+
+export const INCIDENTS: Incident[] = [
+  {
+    id: "FLG-7891",
+    medication: "Atorvastatin 20 mg",
+    batch: "ATV-2312-K",
+    flaggedBy: "Lena Fischer",
+    flaggedByRole: "Pharmacist",
+    location: "Greenfield Pharmacy, Brisbane QLD",
+    date: "2026-08-02",
+    severity: "High",
+    status: "Under investigation",
+    description:
+      "14 packs presented with duplicate serial numbers and a mismatched holographic seal. Stock quarantined on site pending agency inspection.",
+    chain: [
+      { stage: "Manufacture", actor: "Southbank Plant, Brisbane QLD", timestamp: "2025-12-02 10:05", hash: "0x2ff561…0a93" },
+      { stage: "Warehouse", actor: "Southbank WH-3", timestamp: "2025-12-03 09:41", hash: "0x70cd4e…5b26" },
+      { stage: "Pharmacy", actor: "Greenfield Pharmacy", timestamp: "2026-08-02 11:31", hash: "0xcc19af…6d55" },
+    ],
+    companyResponse:
+      "WISSEN Pharma Works confirms serials 4471–4485 were never minted on the ledger. Product is not ours; counterfeit packaging suspected from a secondary market source.",
+  },
+  {
+    id: "FLG-7884",
+    medication: "Metformin 850 mg",
+    batch: "MET-2309-C",
+    flaggedBy: "Dev Patel",
+    flaggedByRole: "Distributor",
+    location: "WISSEN Logistics Hub 4, Gold Coast QLD",
+    date: "2026-07-28",
+    severity: "High",
+    status: "Escalated",
+    description:
+      "Recalled batch still circulating in Gold Coast retail outlets three weeks after the recall notice was issued.",
+    chain: [
+      { stage: "Manufacture", actor: "Northgate Plant, Brisbane QLD", timestamp: "2025-09-08 07:55", hash: "0x2b10c4…6d3c" },
+      { stage: "Recall", actor: "National Medicines Authority", timestamp: "2026-01-30 16:20", hash: "0xdd4177…9a77" },
+      { stage: "Retail scan", actor: "Coastline Chemist, Southport", timestamp: "2026-07-28 14:12", hash: "0x81ba22…7c19" },
+    ],
+    companyResponse:
+      "Recall notices were distributed to all 214 registered outlets on 2026-01-30. Reconciliation of returned stock is 82% complete; outstanding units are being traced.",
+  },
+  {
+    id: "FLG-7872",
+    medication: "Vitamin D3 1000 IU",
+    batch: "VD3-2404-P",
+    flaggedBy: "Maya Chen",
+    flaggedByRole: "Consumer",
+    location: "Cairns, QLD",
+    date: "2026-07-21",
+    severity: "Medium",
+    status: "Open",
+    description:
+      "Barcode returned no ledger record. Packaging print quality poor and no manufacturer address printed on the carton.",
+    chain: [{ stage: "Scan attempt", actor: "Consumer portal", timestamp: "2026-07-21 12:03", hash: "—" }],
+    companyResponse: null,
+  },
+  {
+    id: "FLG-7860",
+    medication: "Ibuprofen 400 mg",
+    batch: "IBU-2402-D",
+    flaggedBy: "Dr Aisha Rahman",
+    flaggedByRole: "Healthcare Professional",
+    location: "Northside Hospital, Ward 4B",
+    date: "2026-07-19",
+    severity: "Low",
+    status: "Resolved",
+    description:
+      "Carton print quality inconsistent with prior deliveries; all serials subsequently verified authentic on the ledger.",
+    chain: [
+      { stage: "Manufacture", actor: "Northgate Plant, Brisbane QLD", timestamp: "2026-02-01 07:30", hash: "0x1d77ba…3301" },
+      { stage: "Distribution", actor: "WISSEN Logistics, Hub 2", timestamp: "2026-02-03 06:48", hash: "0x44b901…af18" },
+    ],
+    companyResponse:
+      "Carton supplier changed in February 2026. Print variance confirmed cosmetic; product integrity unaffected. No action required.",
+  },
+  {
+    id: "FLG-7851",
+    medication: "Amoxicillin 500 mg",
+    batch: "AMX-2401-A",
+    flaggedBy: "Jordan Blake",
+    flaggedByRole: "Pharmacist",
+    location: "Riverbend Chemist, Perth WA",
+    date: "2026-07-11",
+    severity: "Medium",
+    status: "Open",
+    description:
+      "Two packs scanned as already dispensed at another outlet, suggesting serial reuse in the western distribution corridor.",
+    chain: [
+      { stage: "Manufacture", actor: "Northgate Plant, Brisbane QLD", timestamp: "2026-01-14 09:12", hash: "0x9ac4f2…21f8" },
+      { stage: "Pharmacy", actor: "Riverbend Chemist, Perth WA", timestamp: "2026-07-11 10:22", hash: "0x5a70e1…b338" },
+    ],
+    companyResponse: null,
+  },
+];
+
+export type PublicAlert = {
+  id: string;
+  medication: string;
+  region: string;
+  severity: "Low" | "Medium" | "High";
+  message: string;
+  issued: string;
+  expires: string;
+  active: boolean;
+};
+
+export const PUBLIC_ALERTS: PublicAlert[] = [
+  { id: "PA-9012", medication: "Atorvastatin 20 mg", region: "Greater Brisbane, QLD", severity: "High", message: "Counterfeit packs with cloned serials confirmed in retail circulation. Do not dispense or consume.", issued: "2026-08-02", expires: "2026-09-02", active: true },
+  { id: "PA-9008", medication: "Metformin 850 mg", region: "Gold Coast, QLD", severity: "High", message: "Recalled batch MET-2309-C remains in circulation. Quarantine on sight and report to the authority.", issued: "2026-07-28", expires: "2026-08-28", active: true },
+  { id: "PA-9001", medication: "Azithromycin 250 mg", region: "Ipswich, QLD", severity: "Low", message: "Single unverifiable pack reported. Pharmacists asked to verify serials before dispensing.", issued: "2026-07-19", expires: "2026-08-19", active: true },
+  { id: "PA-8987", medication: "Paracetamol 1 g", region: "National", severity: "Medium", message: "Mislabelled expiry dates on secondary cartons of batch PCM-2205-B.", issued: "2026-06-28", expires: "2026-07-28", active: false },
+];
+
+export type ComplianceReport = {
+  id: string;
+  date: string;
+  region: string;
+  totalFlags: number;
+  confirmed: number;
+  period: string;
+};
+
+export const COMPLIANCE_REPORTS: ComplianceReport[] = [
+  { id: "RPT-2026-07", date: "2026-08-01", region: "Queensland", totalFlags: 47, confirmed: 19, period: "Jul 2026" },
+  { id: "RPT-2026-06", date: "2026-07-01", region: "Queensland", totalFlags: 38, confirmed: 14, period: "Jun 2026" },
+  { id: "RPT-2026-Q2", date: "2026-07-03", region: "National", totalFlags: 164, confirmed: 61, period: "Q2 2026" },
+  { id: "RPT-2026-05", date: "2026-06-01", region: "New South Wales", totalFlags: 29, confirmed: 8, period: "May 2026" },
+];
+
+export const REGIONS = [
+  "National",
+  "Queensland",
+  "New South Wales",
+  "Victoria",
+  "Western Australia",
+  "Greater Brisbane, QLD",
+  "Gold Coast, QLD",
 ];
