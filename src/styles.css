@@ -166,6 +166,27 @@
   }
 }
 
+/* Mobile app demo: force phone-style stacking inside the device frame,
+   regardless of the desktop viewport width breakpoints. */
+.phone-app [class*="grid-cols-"] {
+  grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+}
+
+.phone-app button,
+.phone-app [role="button"],
+.phone-app a[data-slot="button"] {
+  min-height: 44px;
+}
+
+.phone-app .flex-row {
+  flex-direction: column;
+}
+
+.phone-app main table {
+  font-size: 0.875rem;
+}
+
+
 @keyframes verdict-pop {
   0% {
     transform: scale(0.6);
