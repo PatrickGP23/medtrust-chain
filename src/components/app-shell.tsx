@@ -72,7 +72,9 @@ export function AppShell({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card/90 px-6 py-4 backdrop-blur">
+        <TopBar roleId={roleId} roleLabel={role.label} />
+
+        <header className="sticky top-14 z-10 flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card/90 px-6 py-4 backdrop-blur">
           <div className="min-w-0">
             <h1 className="truncate text-xl font-semibold tracking-tight text-foreground">
               {title}
@@ -86,14 +88,77 @@ export function AppShell({
             <div className="md:hidden">
               <RoleSwitcher roleId={roleId} onChange={changeRole} compact />
             </div>
-            <div className="hidden text-right sm:block">
-              <p className="text-sm font-medium text-foreground">{role.label}</p>
-              <p className="text-xs text-muted-foreground">{role.org}</p>
-            </div>
           </div>
         </header>
 
         <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-7">{children}</main>
+      </div>
+    </div>
+  );
+}
+
+function TopBar({ roleId, roleLabel }: { roleId: RoleId; roleLabel: string }) {
+  const navigate = useNavigate();
+  const { unreadCount } = useNotifications();
+  const profile = PROFILE_BY_ROLE[roleId];
+
+  return (
+    <div className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-border bg-card px-4 sm:px-6">
+      <Link to="/" className="flex items-center gap-2">
+        <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-base font-bold text-primary-foreground">
+          M
+        </span>
+        <span className="text-base font-semibold tracking-tight text-foreground">MedAuth</span>
+      </Link>
+
+      <div className="flex items-center gap-2 sm:gap-3">
+        <Badge variant="secondary" className="hidden sm:inline-flex">
+          {roleLabel}
+        </Badge>
+
+        <Link
+          to="/notifications"
+          aria-label={`Notifications (${unreadCount} unread)`}
+          className="relative flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        >
+          <Bell className="size-5" />
+          {unreadCount > 0 ? (
+            <span className="absolute -right-0.5 -top-0.5 flex min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold leading-4 text-destructive-foreground">
+              {unreadCount}
+            </span>
+          ) : null}
+        </Link>
+
+        <DropdownMenu>
+          <DropdownMenuTrigger className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-muted">
+            <span className="flex size-8 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-secondary-foreground">
+              {profile.name
+                .split(" ")
+                .map((p) => p[0])
+                .slice(0, 2)
+                .join("")}
+            </span>
+            <span className="hidden leading-tight sm:block">
+              <span className="block text-sm font-medium text-foreground">{profile.name}</span>
+              <span className="block text-[11px] text-muted-foreground">{profile.email}</span>
+            </span>
+            <ChevronDown className="size-4 opacity-70" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuLabel>{roleLabel}</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={() => navigate({ to: "/profile" })}>
+              <User className="size-4" /> View profile
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => navigate({ to: "/settings" })}>
+              <Settings className="size-4" /> Settings
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={() => navigate({ to: "/login" })}>
+              <LogOut className="size-4" /> Logout
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </div>
   );
