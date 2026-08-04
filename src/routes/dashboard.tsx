@@ -30,6 +30,9 @@ import { useRole } from "@/lib/use-role";
 import {
   CONSUMER,
   CONSUMER_SCANS,
+  HCP,
+  PATIENT_CHECKS,
+  RECALL_ALERTS,
   PHARMACY,
   PHARMACY_SCANS,
   REGIONAL_ALERTS,
