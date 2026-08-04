@@ -197,8 +197,9 @@ function DashboardPage() {
                 {REPORTS.filter((r) => r.state !== "Closed").length} open counterfeit cases
               </p>
               <p className="text-xs text-muted-foreground">
-                Most recent: {REPORTS[0].product} in {REPORTS[0].location}
+                Most recent: {REPORTS[0]?.product ?? "—"} in {REPORTS[0]?.location ?? "—"}
               </p>
+
             </div>
           </CardContent>
         </Card>
