@@ -14,6 +14,9 @@ import {
   FileText,
   Pill,
   Workflow,
+  ShieldCheck,
+  Activity,
+  ScrollText,
 
   type LucideIcon,
 } from "lucide-react";
@@ -104,6 +107,9 @@ const ITEM = {
   alertMgmt: { label: "Alert Management", to: "/alert-management", icon: BellRing },
   compliance: { label: "Compliance Reports", to: "/compliance", icon: FileText },
   oversight: { label: "User Oversight", to: "/oversight", icon: Users },
+  permissions: { label: "Roles & Permissions", to: "/permissions", icon: ShieldCheck },
+  integrations: { label: "System Integrations", to: "/integrations", icon: Activity },
+  auditLog: { label: "Audit Log", to: "/audit-log", icon: ScrollText },
 } satisfies Record<string, NavItem>;
 
 export const NAV_BY_ROLE: Record<RoleId, NavItem[]> = {
@@ -126,7 +132,13 @@ export const NAV_BY_ROLE: Record<RoleId, NavItem[]> = {
     ITEM.compliance,
     ITEM.oversight,
   ],
-  admin: [ITEM.dashboard, ITEM.users, ITEM.batches, ITEM.reports, ITEM.scans],
+  admin: [
+    ITEM.dashboard,
+    ITEM.users,
+    ITEM.permissions,
+    ITEM.integrations,
+    ITEM.auditLog,
+  ],
 };
 
 
