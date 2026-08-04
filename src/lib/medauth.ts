@@ -10,6 +10,8 @@ import {
   Lock,
   Flag,
   BellRing,
+  Undo2,
+  FileText,
   type LucideIcon,
 } from "lucide-react";
 
@@ -17,6 +19,7 @@ export type RoleId =
   | "manufacturer"
   | "distributor"
   | "pharmacy"
+  | "hcp"
   | "consumer"
   | "regulator"
   | "admin";
