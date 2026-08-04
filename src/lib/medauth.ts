@@ -12,6 +12,9 @@ import {
   BellRing,
   Undo2,
   FileText,
+  Pill,
+  Workflow,
+
   type LucideIcon,
 } from "lucide-react";
 
