@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AlertManagementRouteImport } from './routes/alert-management'
 import { Route as AlertsRouteImport } from './routes/alerts'
+import { Route as AuditLogRouteImport } from './routes/audit-log'
 import { Route as BatchAlertsRouteImport } from './routes/batch-alerts'
 import { Route as BatchesRouteImport } from './routes/batches'
 import { Route as ComplianceRouteImport } from './routes/compliance'
@@ -48,6 +49,11 @@ const AlertManagementRoute = AlertManagementRouteImport.update({
 const AlertsRoute = AlertsRouteImport.update({
   id: '/alerts',
   path: '/alerts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuditLogRoute = AuditLogRouteImport.update({
+  id: '/audit-log',
+  path: '/audit-log',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BatchAlertsRoute = BatchAlertsRouteImport.update({
@@ -165,6 +171,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/alert-management': typeof AlertManagementRoute
   '/alerts': typeof AlertsRoute
+  '/audit-log': typeof AuditLogRoute
   '/batch-alerts': typeof BatchAlertsRoute
   '/batches': typeof BatchesRoute
   '/compliance': typeof ComplianceRoute
@@ -192,6 +199,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/alert-management': typeof AlertManagementRoute
   '/alerts': typeof AlertsRoute
+  '/audit-log': typeof AuditLogRoute
   '/batch-alerts': typeof BatchAlertsRoute
   '/batches': typeof BatchesRoute
   '/compliance': typeof ComplianceRoute
@@ -220,6 +228,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/alert-management': typeof AlertManagementRoute
   '/alerts': typeof AlertsRoute
+  '/audit-log': typeof AuditLogRoute
   '/batch-alerts': typeof BatchAlertsRoute
   '/batches': typeof BatchesRoute
   '/compliance': typeof ComplianceRoute
@@ -249,6 +258,7 @@ export interface FileRouteTypes {
     | '/'
     | '/alert-management'
     | '/alerts'
+    | '/audit-log'
     | '/batch-alerts'
     | '/batches'
     | '/compliance'
@@ -276,6 +286,7 @@ export interface FileRouteTypes {
     | '/'
     | '/alert-management'
     | '/alerts'
+    | '/audit-log'
     | '/batch-alerts'
     | '/batches'
     | '/compliance'
@@ -303,6 +314,7 @@ export interface FileRouteTypes {
     | '/'
     | '/alert-management'
     | '/alerts'
+    | '/audit-log'
     | '/batch-alerts'
     | '/batches'
     | '/compliance'
@@ -331,6 +343,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AlertManagementRoute: typeof AlertManagementRoute
   AlertsRoute: typeof AlertsRoute
+  AuditLogRoute: typeof AuditLogRoute
   BatchAlertsRoute: typeof BatchAlertsRoute
   BatchesRoute: typeof BatchesRoute
   ComplianceRoute: typeof ComplianceRoute
@@ -376,6 +389,13 @@ declare module '@tanstack/react-router' {
       path: '/alerts'
       fullPath: '/alerts'
       preLoaderRoute: typeof AlertsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/audit-log': {
+      id: '/audit-log'
+      path: '/audit-log'
+      fullPath: '/audit-log'
+      preLoaderRoute: typeof AuditLogRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/batch-alerts': {
@@ -539,6 +559,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AlertManagementRoute: AlertManagementRoute,
   AlertsRoute: AlertsRoute,
+  AuditLogRoute: AuditLogRoute,
   BatchAlertsRoute: BatchAlertsRoute,
   BatchesRoute: BatchesRoute,
   ComplianceRoute: ComplianceRoute,
