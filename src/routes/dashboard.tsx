@@ -257,6 +257,12 @@ const STATS: Record<RoleId, Stat[]> = {
     { label: "Quarantined items", value: "125", hint: "Recalled or expired", icon: ShieldAlert },
     { label: "Clean dispense rate", value: "96.5%", hint: "Rolling 30 days", icon: ShieldCheck },
   ],
+  hcp: [
+    { label: "Packs verified today", value: "34", hint: "At the point of care", icon: ScanLine },
+    { label: "Patients checked", value: "21", hint: "This shift", icon: Users },
+    { label: "Recalls to review", value: "3", hint: "Relevant to Cardiology", icon: ShieldAlert },
+    { label: "Clean verification rate", value: "94.1%", hint: "Rolling 30 days", icon: ShieldCheck },
+  ],
   consumer: [
     { label: "My scans", value: "12", hint: "Since joining", icon: ScanLine },
     { label: "Authentic", value: "10", hint: "Safe to use", icon: ShieldCheck },
