@@ -1,6 +1,6 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { ShieldCheck, ChevronDown, Bell, User, Settings, LogOut, Menu } from "lucide-react";
+import { ShieldCheck, ChevronDown, Bell, User, Settings, LogOut, Menu, Presentation, Check } from "lucide-react";
 import { useRole } from "@/lib/use-role";
 import { useNotifications } from "@/lib/use-notifications";
 import { NAV_BY_ROLE, PROFILE_BY_ROLE, ROLES, type RoleId } from "@/lib/medauth";
@@ -33,36 +33,86 @@ export function AppShell({
   const items = NAV_BY_ROLE[roleId];
 
   return (
-    <div className="flex min-h-screen w-full bg-background">
+    <div className="min-h-screen w-full bg-background">
       <ConsentBanner />
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground md:flex">
-        <SidebarInner roleLabel={role.label} items={items} pathname={pathname} roleId={roleId} onChangeRole={changeRole} />
-      </aside>
+      <DemoModeBanner roleId={roleId} onChangeRole={changeRole} />
+      <div className="flex min-h-[calc(100vh-2.5rem)] w-full">
+        <aside className="sticky top-10 hidden h-[calc(100vh-2.5rem)] w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground md:flex">
+          <SidebarInner roleLabel={role.label} items={items} pathname={pathname} roleId={roleId} onChangeRole={changeRole} />
+        </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar roleId={roleId} roleLabel={role.label}>
-          <MobileNav roleLabel={role.label} items={items} pathname={pathname} roleId={roleId} onChangeRole={changeRole} />
-        </TopBar>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <TopBar roleId={roleId} roleLabel={role.label}>
+            <MobileNav roleLabel={role.label} items={items} pathname={pathname} roleId={roleId} onChangeRole={changeRole} />
+          </TopBar>
 
-        <header className="sticky top-14 z-10 flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card/90 px-6 py-4 backdrop-blur">
-          <div className="min-w-0">
-            <h1 className="truncate text-xl font-semibold tracking-tight text-foreground">
-              {title}
-            </h1>
-            {subtitle ? (
-              <p className="truncate text-sm text-muted-foreground">{subtitle}</p>
-            ) : null}
-          </div>
-          <div className="flex items-center gap-3">
-            {actions}
-          </div>
-        </header>
+          <header className="sticky top-24 z-10 flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card/90 px-6 py-4 backdrop-blur">
+            <div className="min-w-0">
+              <h1 className="truncate text-xl font-semibold tracking-tight text-foreground">
+                {title}
+              </h1>
+              {subtitle ? (
+                <p className="truncate text-sm text-muted-foreground">{subtitle}</p>
+              ) : null}
+            </div>
+            <div className="flex items-center gap-3">
+              {actions}
+            </div>
+          </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-7">{children}</main>
+          <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-7">{children}</main>
+        </div>
       </div>
     </div>
   );
 }
+
+function DemoModeBanner({
+  roleId,
+  onChangeRole,
+}: {
+  roleId: RoleId;
+  onChangeRole: (id: RoleId) => void;
+}) {
+  const role = ROLES.find((r) => r.id === roleId)!;
+  return (
+    <div className="sticky top-0 z-30 flex h-10 items-center justify-between gap-3 bg-primary px-4 text-primary-foreground sm:px-6">
+      <div className="flex min-w-0 items-center gap-2 text-xs sm:text-sm">
+        <Presentation className="size-4 shrink-0" aria-hidden="true" />
+        <span className="font-semibold uppercase tracking-widest">Demo mode</span>
+        <span className="hidden truncate opacity-80 sm:inline">
+          Switch roles to preview each dashboard
+        </span>
+      </div>
+
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          aria-label={`Demo role: ${role.label}. Switch role`}
+          className="flex shrink-0 items-center gap-2 rounded-md bg-primary-foreground/15 px-3 py-1.5 text-xs font-medium transition-colors hover:bg-primary-foreground/25 sm:text-sm"
+        >
+          <span className="truncate">{role.label}</span>
+          <ChevronDown className="size-4 opacity-80" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-64">
+          <DropdownMenuLabel>Demo role ({ROLES.length})</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          {ROLES.map((r) => (
+            <DropdownMenuItem key={r.id} onSelect={() => onChangeRole(r.id)}>
+              <div className="flex w-full items-center justify-between gap-2">
+                <div>
+                  <p className="text-sm font-medium">{r.label}</p>
+                  <p className="text-xs text-muted-foreground">{r.org}</p>
+                </div>
+                {r.id === roleId ? <Check className="size-4 text-primary" /> : null}
+              </div>
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+}
+
 
 type NavItem = (typeof NAV_BY_ROLE)[RoleId][number];
 
@@ -167,7 +217,7 @@ function TopBar({
   const profile = PROFILE_BY_ROLE[roleId];
 
   return (
-    <div className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-border bg-card px-4 sm:px-6">
+    <div className="sticky top-10 z-20 flex h-14 items-center justify-between gap-3 border-b border-border bg-card px-4 sm:px-6">
       <div className="flex items-center gap-1 sm:gap-2">
       {children}
       <Link to="/" className="flex items-center gap-2">
