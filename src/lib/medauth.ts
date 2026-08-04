@@ -175,7 +175,7 @@ export const PACKS: PackRecord[] = [
 
 export const VERDICT_META: Record<
   VerdictStatus,
-  { label: string; tone: "success" | "danger" | "warning" }
+  { label: string; tone: "success" | "danger" | "warning" | "neutral" }
 > = {
   authentic: { label: "Authentic", tone: "success" },
   counterfeit: { label: "Counterfeit", tone: "danger" },

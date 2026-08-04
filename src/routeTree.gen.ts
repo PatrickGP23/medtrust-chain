@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as BatchesRouteImport } from './routes/batches'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as InventoryRouteImport } from './routes/inventory'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as ScansRouteImport } from './routes/scans'
 import { Route as ShipmentsRouteImport } from './routes/shipments'
@@ -36,6 +37,11 @@ const DashboardRoute = DashboardRouteImport.update({
 const InventoryRoute = InventoryRouteImport.update({
   id: '/inventory',
   path: '/inventory',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReportsRoute = ReportsRouteImport.update({
@@ -64,6 +70,7 @@ export interface FileRoutesByFullPath {
   '/batches': typeof BatchesRoute
   '/dashboard': typeof DashboardRoute
   '/inventory': typeof InventoryRoute
+  '/login': typeof LoginRoute
   '/reports': typeof ReportsRoute
   '/scans': typeof ScansRoute
   '/shipments': typeof ShipmentsRoute
@@ -74,6 +81,7 @@ export interface FileRoutesByTo {
   '/batches': typeof BatchesRoute
   '/dashboard': typeof DashboardRoute
   '/inventory': typeof InventoryRoute
+  '/login': typeof LoginRoute
   '/reports': typeof ReportsRoute
   '/scans': typeof ScansRoute
   '/shipments': typeof ShipmentsRoute
@@ -85,6 +93,7 @@ export interface FileRoutesById {
   '/batches': typeof BatchesRoute
   '/dashboard': typeof DashboardRoute
   '/inventory': typeof InventoryRoute
+  '/login': typeof LoginRoute
   '/reports': typeof ReportsRoute
   '/scans': typeof ScansRoute
   '/shipments': typeof ShipmentsRoute
@@ -97,6 +106,7 @@ export interface FileRouteTypes {
     | '/batches'
     | '/dashboard'
     | '/inventory'
+    | '/login'
     | '/reports'
     | '/scans'
     | '/shipments'
@@ -107,6 +117,7 @@ export interface FileRouteTypes {
     | '/batches'
     | '/dashboard'
     | '/inventory'
+    | '/login'
     | '/reports'
     | '/scans'
     | '/shipments'
@@ -117,6 +128,7 @@ export interface FileRouteTypes {
     | '/batches'
     | '/dashboard'
     | '/inventory'
+    | '/login'
     | '/reports'
     | '/scans'
     | '/shipments'
@@ -128,6 +140,7 @@ export interface RootRouteChildren {
   BatchesRoute: typeof BatchesRoute
   DashboardRoute: typeof DashboardRoute
   InventoryRoute: typeof InventoryRoute
+  LoginRoute: typeof LoginRoute
   ReportsRoute: typeof ReportsRoute
   ScansRoute: typeof ScansRoute
   ShipmentsRoute: typeof ShipmentsRoute
@@ -162,6 +175,13 @@ declare module '@tanstack/react-router' {
       path: '/inventory'
       fullPath: '/inventory'
       preLoaderRoute: typeof InventoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reports': {
@@ -200,6 +220,7 @@ const rootRouteChildren: RootRouteChildren = {
   BatchesRoute: BatchesRoute,
   DashboardRoute: DashboardRoute,
   InventoryRoute: InventoryRoute,
+  LoginRoute: LoginRoute,
   ReportsRoute: ReportsRoute,
   ScansRoute: ScansRoute,
   ShipmentsRoute: ShipmentsRoute,
@@ -208,13 +229,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
