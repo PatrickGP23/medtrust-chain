@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Flag, MapPin, UserRound, Link2, Building2, Megaphone } from "lucide-react";
+import { Flag, MapPin, UserRound, Link2, Building2, Megaphone, Table2, Columns3 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { StatusBadge, toneForState } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
@@ -59,6 +59,7 @@ function IncidentsPage() {
   const [filter, setFilter] = useState<"all" | IncidentStatus>("all");
   const [statuses, setStatuses] = useState<Record<string, IncidentStatus>>({});
   const [open, setOpen] = useState<Incident | null>(null);
+  const [view, setView] = useState<"table" | "board">("table");
 
   const statusOf = (i: Incident) => statuses[i.id] ?? i.status;
 
@@ -90,6 +91,34 @@ function IncidentsPage() {
               placeholder="Search flags"
               className="sm:w-56"
             />
+            <div className="flex items-center rounded-lg border border-border bg-card p-0.5">
+              <button
+                type="button"
+                onClick={() => setView("table")}
+                aria-pressed={view === "table"}
+                className={
+                  "flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors " +
+                  (view === "table"
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground")
+                }
+              >
+                <Table2 className="size-3.5" /> Table
+              </button>
+              <button
+                type="button"
+                onClick={() => setView("board")}
+                aria-pressed={view === "board"}
+                className={
+                  "flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors " +
+                  (view === "board"
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground")
+                }
+              >
+                <Columns3 className="size-3.5" /> Board
+              </button>
+            </div>
             <Select value={filter} onValueChange={(v) => setFilter(v as typeof filter)}>
               <SelectTrigger className="sm:w-52">
                 <SelectValue />
@@ -105,7 +134,9 @@ function IncidentsPage() {
             </Select>
           </div>
         </CardHeader>
-        <CardContent className="overflow-x-auto">
+        <CardContent className={view === "table" ? "overflow-x-auto" : ""}>
+          {view === "table" ? (
+            <>
           <Table>
             <TableHeader>
               <TableRow>
@@ -164,6 +195,10 @@ function IncidentsPage() {
               )}
             </TableBody>
           </Table>
+            </>
+          ) : (
+            <IncidentBoard rows={rows} statusOf={statusOf} onOpen={setOpen} />
+          )}
         </CardContent>
       </Card>
 
@@ -179,6 +214,68 @@ function IncidentsPage() {
         </DialogContent>
       </Dialog>
     </AppShell>
+  );
+}
+
+const BOARD_COLUMNS: { title: string; statuses: IncidentStatus[] }[] = [
+  { title: "Open", statuses: ["Open"] },
+  { title: "Investigating", statuses: ["Under investigation", "Escalated"] },
+  { title: "Resolved", statuses: ["Resolved"] },
+];
+
+function IncidentBoard({
+  rows,
+  statusOf,
+  onOpen,
+}: {
+  rows: Incident[];
+  statusOf: (i: Incident) => IncidentStatus;
+  onOpen: (i: Incident) => void;
+}) {
+  return (
+    <div className="grid gap-4 md:grid-cols-3">
+      {BOARD_COLUMNS.map((col) => {
+        const items = rows.filter((i) => col.statuses.includes(statusOf(i)));
+        return (
+          <section key={col.title} className="rounded-xl border border-border bg-muted/40 p-3">
+            <header className="flex items-center justify-between px-1 pb-3">
+              <h2 className="text-sm font-semibold text-foreground">{col.title}</h2>
+              <span className="rounded-full bg-card px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                {items.length}
+              </span>
+            </header>
+            <div className="space-y-3">
+              {items.map((i) => (
+                <button
+                  key={i.id}
+                  type="button"
+                  onClick={() => onOpen(i)}
+                  className="w-full rounded-xl border border-border bg-card p-3.5 text-left transition-colors hover:border-primary"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs text-muted-foreground">{i.id}</span>
+                    <StatusBadge tone={toneForState(i.severity)}>{i.severity}</StatusBadge>
+                  </div>
+                  <p className="mt-1.5 text-sm font-semibold text-foreground">{i.medication}</p>
+                  <p className="text-xs text-muted-foreground">{i.batch}</p>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    {i.flaggedBy} · {i.date}
+                  </p>
+                  <StatusBadge tone={toneForState(statusOf(i))} className="mt-2">
+                    {statusOf(i)}
+                  </StatusBadge>
+                </button>
+              ))}
+              {items.length === 0 ? (
+                <p className="rounded-xl border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
+                  Nothing here.
+                </p>
+              ) : null}
+            </div>
+          </section>
+        );
+      })}
+    </div>
   );
 }
 

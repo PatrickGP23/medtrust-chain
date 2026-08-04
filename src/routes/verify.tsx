@@ -16,6 +16,9 @@ import {
 import { AppShell } from "@/components/app-shell";
 import { StatusBadge } from "@/components/status-badge";
 import { HowVerified } from "@/components/how-verified";
+import { VerdictHero } from "@/components/verdict-hero";
+import { SupplyTimeline, type TimelineStep } from "@/components/supply-timeline";
+import { useOffline } from "@/lib/use-offline";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -27,6 +30,7 @@ import {
   lookupPack,
   MANUFACTURER_ADDRESSES,
   PACKS,
+  SUPPLY_EVENTS,
   VERDICT_META,
   type PackRecord,
 } from "@/lib/medauth";
@@ -67,10 +71,10 @@ function VerifyScreen() {
   const [clinicalNotes, setClinicalNotes] = useState("");
   const [result, setResult] = useState<Result | null>(null);
   const [busy, setBusy] = useState(false);
-  const [offline, setOffline] = useState(false);
   const [save, setSave] = useState(true);
   const [flagged, setFlagged] = useState(false);
   const [showChain, setShowChain] = useState(false);
+  const { offline, setOffline, queueItem } = useOffline();
 
   function verify(value: string) {
     const trimmed = value.trim().slice(0, 40);
@@ -88,6 +92,7 @@ function VerifyScreen() {
           : { kind: "unknown", code: trimmed, at, offline },
       );
       setBusy(false);
+      if (offline) queueItem();
     }, 500);
   }
 
@@ -294,7 +299,12 @@ function ResultCard({
       ) : null}
 
       <div className="rounded-2xl border border-border bg-card p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+        <VerdictHero
+          verdict={authentic ? "authentic" : unverifiable ? "unverifiable" : "counterfeit"}
+          caption={`Verified ${result.at}`}
+        />
+
+        <div className="flex flex-wrap items-start justify-between gap-3 border-t border-border pt-5">
           <div className="flex items-start gap-3">
             {authentic ? (
               <ShieldCheck className="size-6 text-accent" />
@@ -317,7 +327,7 @@ function ResultCard({
             </div>
           </div>
           <div className="flex flex-col items-end gap-2">
-            <StatusBadge tone={tone} className="px-3.5 py-1.5 text-sm">
+            <StatusBadge tone={tone} className="px-4 py-2 text-base">
               {label}
             </StatusBadge>
             {result.offline ? (
@@ -340,6 +350,10 @@ function ResultCard({
             </div>
           ))}
         </dl>
+
+        {result.kind === "found" ? (
+          <SupplyTimeline className="mt-6" steps={timelineSteps(result.pack, result.at)} />
+        ) : null}
 
         {pharmacist && result.kind === "found" ? (
           <PharmacistPanel pack={result.pack} />
@@ -407,6 +421,51 @@ function ResultCard({
       </p>
     </div>
   );
+}
+
+const TIMELINE_STAGES: { label: string; ledger: string }[] = [
+  { label: "Manufactured", ledger: "Manufacture" },
+  { label: "Warehouse", ledger: "Warehouse" },
+  { label: "Distributor", ledger: "Distribution" },
+  { label: "Pharmacy", ledger: "Pharmacy" },
+];
+
+function timelineSteps(pack: PackRecord, verifiedAt: string): TimelineStep[] {
+  const events = SUPPLY_EVENTS[pack.batch] ?? [];
+
+  const steps: TimelineStep[] = TIMELINE_STAGES.map(({ label, ledger }) => {
+    const event = events.find((e) => e.stage === ledger);
+    if (event) {
+      return { stage: label, date: event.timestamp, location: event.location, done: true };
+    }
+    if (ledger === "Manufacture") {
+      return {
+        stage: label,
+        date: pack.manufactured,
+        location: pack.manufacturer,
+        done: pack.status !== "counterfeit",
+      };
+    }
+    const fallback = pack.chain.find((c) =>
+      ledger === "Distribution"
+        ? c.stage === "Shipped"
+        : ledger === "Pharmacy"
+          ? c.stage === "Received" || c.stage === "Dispensed"
+          : false,
+    );
+    return fallback
+      ? { stage: label, date: fallback.timestamp, location: fallback.actor, done: true }
+      : { stage: label, date: "Awaiting event", location: "—", done: false };
+  });
+
+  steps.push({
+    stage: "Verified",
+    date: verifiedAt,
+    location: "MedAuth ledger check",
+    done: true,
+  });
+
+  return steps;
 }
 
 function PharmacistPanel({ pack }: { pack: PackRecord }) {
