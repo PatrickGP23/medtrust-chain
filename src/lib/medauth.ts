@@ -51,6 +51,12 @@ export const ROLES: Role[] = [
     description: "Receives stock and dispenses authenticated medication.",
   },
   {
+    id: "hcp",
+    label: "Healthcare Professional",
+    org: "Northside Hospital",
+    description: "Verifies medication at the point of care and reviews recalls.",
+  },
+  {
     id: "consumer",
     label: "Consumer",
     org: "Public portal",
