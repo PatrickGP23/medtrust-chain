@@ -23,6 +23,7 @@ import { Route as IncidentsRouteImport } from './routes/incidents'
 import { Route as IntegrationsRouteImport } from './routes/integrations'
 import { Route as InventoryRouteImport } from './routes/inventory'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as OversightRouteImport } from './routes/oversight'
 import { Route as PermissionsRouteImport } from './routes/permissions'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -106,6 +107,11 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OversightRoute = OversightRouteImport.update({
   id: '/oversight',
   path: '/oversight',
@@ -182,6 +188,7 @@ export interface FileRoutesByFullPath {
   '/integrations': typeof IntegrationsRoute
   '/inventory': typeof InventoryRoute
   '/login': typeof LoginRoute
+  '/notifications': typeof NotificationsRoute
   '/oversight': typeof OversightRoute
   '/permissions': typeof PermissionsRoute
   '/privacy': typeof PrivacyRoute
@@ -210,6 +217,7 @@ export interface FileRoutesByTo {
   '/integrations': typeof IntegrationsRoute
   '/inventory': typeof InventoryRoute
   '/login': typeof LoginRoute
+  '/notifications': typeof NotificationsRoute
   '/oversight': typeof OversightRoute
   '/permissions': typeof PermissionsRoute
   '/privacy': typeof PrivacyRoute
@@ -239,6 +247,7 @@ export interface FileRoutesById {
   '/integrations': typeof IntegrationsRoute
   '/inventory': typeof InventoryRoute
   '/login': typeof LoginRoute
+  '/notifications': typeof NotificationsRoute
   '/oversight': typeof OversightRoute
   '/permissions': typeof PermissionsRoute
   '/privacy': typeof PrivacyRoute
@@ -269,6 +278,7 @@ export interface FileRouteTypes {
     | '/integrations'
     | '/inventory'
     | '/login'
+    | '/notifications'
     | '/oversight'
     | '/permissions'
     | '/privacy'
@@ -297,6 +307,7 @@ export interface FileRouteTypes {
     | '/integrations'
     | '/inventory'
     | '/login'
+    | '/notifications'
     | '/oversight'
     | '/permissions'
     | '/privacy'
@@ -325,6 +336,7 @@ export interface FileRouteTypes {
     | '/integrations'
     | '/inventory'
     | '/login'
+    | '/notifications'
     | '/oversight'
     | '/permissions'
     | '/privacy'
@@ -354,6 +366,7 @@ export interface RootRouteChildren {
   IntegrationsRoute: typeof IntegrationsRoute
   InventoryRoute: typeof InventoryRoute
   LoginRoute: typeof LoginRoute
+  NotificationsRoute: typeof NotificationsRoute
   OversightRoute: typeof OversightRoute
   PermissionsRoute: typeof PermissionsRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -468,6 +481,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/oversight': {
       id: '/oversight'
       path: '/oversight'
@@ -570,6 +590,7 @@ const rootRouteChildren: RootRouteChildren = {
   IntegrationsRoute: IntegrationsRoute,
   InventoryRoute: InventoryRoute,
   LoginRoute: LoginRoute,
+  NotificationsRoute: NotificationsRoute,
   OversightRoute: OversightRoute,
   PermissionsRoute: PermissionsRoute,
   PrivacyRoute: PrivacyRoute,
