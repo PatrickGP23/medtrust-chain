@@ -1,10 +1,12 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
-import { ShieldCheck, ChevronDown, Bell, User, Settings, LogOut } from "lucide-react";
+import { useState } from "react";
+import { ShieldCheck, ChevronDown, Bell, User, Settings, LogOut, Menu } from "lucide-react";
 import { useRole } from "@/lib/use-role";
 import { useNotifications } from "@/lib/use-notifications";
 import { NAV_BY_ROLE, PROFILE_BY_ROLE, ROLES, type RoleId } from "@/lib/medauth";
 import { Badge } from "@/components/ui/badge";
 import { ConsentBanner } from "@/components/consent-banner";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -34,47 +36,13 @@ export function AppShell({
     <div className="flex min-h-screen w-full bg-background">
       <ConsentBanner />
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground md:flex">
-        <div className="flex items-center gap-2.5 border-b border-sidebar-border px-5 py-5">
-          <span className="flex size-9 items-center justify-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground">
-            <ShieldCheck className="size-5" />
-          </span>
-          <div className="leading-tight">
-            <p className="text-base font-semibold">MedAuth</p>
-            <p className="text-[11px] uppercase tracking-widest opacity-70">WISSEN Group</p>
-          </div>
-        </div>
-
-        <nav className="flex-1 space-y-1 px-3 py-4">
-          <p className="px-2 pb-2 text-[11px] font-semibold uppercase tracking-widest opacity-60">
-            {role.label}
-          </p>
-          {items.map((item) => {
-            const active = pathname === item.to;
-            return (
-              <Link
-                key={item.to + item.label}
-                to={item.to}
-                className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                  active
-                    ? "bg-sidebar-primary text-sidebar-primary-foreground"
-                    : "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-                )}
-              >
-                <item.icon className="size-4" />
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="border-t border-sidebar-border p-3">
-          <RoleSwitcher roleId={roleId} onChange={changeRole} />
-        </div>
+        <SidebarInner roleLabel={role.label} items={items} pathname={pathname} roleId={roleId} onChangeRole={changeRole} />
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar roleId={roleId} roleLabel={role.label} />
+        <TopBar roleId={roleId} roleLabel={role.label}>
+          <MobileNav roleLabel={role.label} items={items} pathname={pathname} roleId={roleId} onChangeRole={changeRole} />
+        </TopBar>
 
         <header className="sticky top-14 z-10 flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card/90 px-6 py-4 backdrop-blur">
           <div className="min-w-0">
@@ -87,9 +55,6 @@ export function AppShell({
           </div>
           <div className="flex items-center gap-3">
             {actions}
-            <div className="md:hidden">
-              <RoleSwitcher roleId={roleId} onChange={changeRole} compact />
-            </div>
           </div>
         </header>
 
@@ -99,19 +64,119 @@ export function AppShell({
   );
 }
 
-function TopBar({ roleId, roleLabel }: { roleId: RoleId; roleLabel: string }) {
+type NavItem = (typeof NAV_BY_ROLE)[RoleId][number];
+
+function SidebarInner({
+  roleLabel,
+  items,
+  pathname,
+  roleId,
+  onChangeRole,
+  onNavigate,
+}: {
+  roleLabel: string;
+  items: NavItem[];
+  pathname: string;
+  roleId: RoleId;
+  onChangeRole: (id: RoleId) => void;
+  onNavigate?: () => void;
+}) {
+  return (
+    <>
+      <div className="flex items-center gap-2.5 border-b border-sidebar-border px-5 py-5">
+        <span className="flex size-9 items-center justify-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground">
+          <ShieldCheck className="size-5" />
+        </span>
+        <div className="leading-tight">
+          <p className="text-base font-semibold">MedAuth</p>
+          <p className="text-[11px] uppercase tracking-widest opacity-70">WISSEN Group</p>
+        </div>
+      </div>
+
+      <nav aria-label="Main navigation" className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+        <p className="px-2 pb-2 text-[11px] font-semibold uppercase tracking-widest opacity-60">
+          {roleLabel}
+        </p>
+        {items.map((item) => {
+          const active = pathname === item.to;
+          return (
+            <Link
+              key={item.to + item.label}
+              to={item.to}
+              onClick={onNavigate}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                active
+                  ? "bg-sidebar-primary text-sidebar-primary-foreground"
+                  : "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+              )}
+            >
+              <item.icon className="size-4" />
+              {item.label}
+            </Link>
+          );
+        })}
+      </nav>
+
+      <div className="border-t border-sidebar-border p-3">
+        <RoleSwitcher roleId={roleId} onChange={onChangeRole} />
+      </div>
+    </>
+  );
+}
+
+function MobileNav(props: {
+  roleLabel: string;
+  items: NavItem[];
+  pathname: string;
+  roleId: RoleId;
+  onChangeRole: (id: RoleId) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger
+        aria-label="Open navigation menu"
+        className="flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:hidden"
+      >
+        <Menu className="size-5" />
+      </SheetTrigger>
+      <SheetContent
+        side="left"
+        className="flex w-72 flex-col gap-0 bg-sidebar p-0 text-sidebar-foreground"
+      >
+        <SheetTitle className="sr-only">Navigation</SheetTitle>
+        <SidebarInner {...props} onNavigate={() => setOpen(false)} />
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+function TopBar({
+  roleId,
+  roleLabel,
+  children,
+}: {
+  roleId: RoleId;
+  roleLabel: string;
+  children?: React.ReactNode;
+}) {
   const navigate = useNavigate();
   const { unreadCount } = useNotifications();
   const profile = PROFILE_BY_ROLE[roleId];
 
   return (
     <div className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-border bg-card px-4 sm:px-6">
+      <div className="flex items-center gap-1 sm:gap-2">
+      {children}
       <Link to="/" className="flex items-center gap-2">
         <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-base font-bold text-primary-foreground">
           M
         </span>
         <span className="text-base font-semibold tracking-tight text-foreground">MedAuth</span>
       </Link>
+      </div>
 
       <div className="flex items-center gap-2 sm:gap-3">
         <Badge variant="secondary" className="hidden sm:inline-flex">
