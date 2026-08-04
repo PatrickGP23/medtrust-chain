@@ -724,3 +724,131 @@ export const REGIONS = [
   "Greater Brisbane, QLD",
   "Gold Coast, QLD",
 ];
+
+/* ---------- System Administrator ---------- */
+
+export const ADMIN = {
+  name: "Priya Raman",
+  org: "WISSEN Group",
+  title: "System Administrator · Platform Operations",
+};
+
+export type SystemHealth = {
+  label: string;
+  state: "Operational" | "Degraded" | "Down";
+  detail: string;
+};
+
+export const SYSTEM_HEALTH: SystemHealth[] = [
+  { label: "API status", state: "Operational", detail: "99.98% uptime · 128 ms median response" },
+  { label: "Blockchain connection", state: "Operational", detail: "Node synced · block 8,412,097" },
+  { label: "Database", state: "Operational", detail: "Primary healthy · replica lag 0.4 s" },
+];
+
+export const OFFLINE_QUEUE = {
+  pending: 14,
+  oldest: "2026-08-04 05:12",
+  lastSync: "2026-08-04 07:21",
+};
+
+export const BLOCKCHAIN_STATUS = {
+  network: "MedAuth Ledger (permissioned)",
+  lastSync: "2026-08-04 07:21",
+  blockHeight: "8,412,097",
+  peers: 6,
+  latency: "212 ms",
+};
+
+export const API_GATEWAY = {
+  region: "ap-southeast-2",
+  requests24h: "184,209",
+  errorRate: "0.12%",
+  p95: "310 ms",
+};
+
+export const ROLE_USER_COUNTS: { role: string; count: number }[] = [
+  { role: "Consumer", count: 18420 },
+  { role: "Pharmacist", count: 642 },
+  { role: "Healthcare Professional", count: 388 },
+  { role: "Pharmaceutical Company", count: 27 },
+  { role: "Regulatory Officer", count: 14 },
+  { role: "Administrator", count: 5 },
+];
+
+export const ADMIN_ROLE_OPTIONS = [
+  "Consumer",
+  "Pharmacist",
+  "Healthcare Professional",
+  "Pharmaceutical Company",
+  "Regulatory Officer",
+  "Administrator",
+];
+
+export type SystemAlert = {
+  id: string;
+  message: string;
+  severity: "Low" | "Medium" | "High";
+  timestamp: string;
+};
+
+export const SYSTEM_ALERTS: SystemAlert[] = [
+  { id: "SYS-4410", message: "Offline sync queue exceeded 10 pending items for over 2 hours.", severity: "Medium", timestamp: "2026-08-04 06:58" },
+  { id: "SYS-4408", message: "Three failed sign-in attempts for jordan.blake@riverbend.com.", severity: "Low", timestamp: "2026-08-04 05:40" },
+  { id: "SYS-4402", message: "Ledger peer node 4 disconnected and re-joined automatically.", severity: "Low", timestamp: "2026-08-03 22:14" },
+];
+
+export type AdminUser = {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  state: "Active" | "Pending" | "Suspended";
+  registered: string;
+};
+
+export const ADMIN_USERS: AdminUser[] = [
+  { id: "USR-1001", name: "Amara Osei", email: "amara.osei@wissen.com", role: "Pharmaceutical Company", state: "Active", registered: "2025-04-11" },
+  { id: "USR-1002", name: "Dev Patel", email: "dev.patel@wissen.com", role: "Pharmaceutical Company", state: "Active", registered: "2025-05-02" },
+  { id: "USR-1003", name: "Lena Fischer", email: "lena@greenfieldrx.com", role: "Pharmacist", state: "Active", registered: "2025-06-19" },
+  { id: "USR-1004", name: "Dr Aisha Rahman", email: "a.rahman@northside.health", role: "Healthcare Professional", state: "Active", registered: "2025-08-27" },
+  { id: "USR-1005", name: "Tomas Silva", email: "t.silva@nma.gov", role: "Regulatory Officer", state: "Active", registered: "2025-09-14" },
+  { id: "USR-1006", name: "Priya Raman", email: "priya.raman@wissen.com", role: "Administrator", state: "Active", registered: "2025-01-08" },
+  { id: "USR-1007", name: "Jordan Blake", email: "jordan.blake@riverbend.com", role: "Pharmacist", state: "Pending", registered: "2026-07-30" },
+  { id: "USR-1008", name: "Marcus Hale", email: "marcus.hale@mail.com", role: "Consumer", state: "Suspended", registered: "2026-02-03" },
+];
+
+export const ROLE_PERMISSIONS: {
+  role: string;
+  scan: string;
+  flag: string;
+  manage: string;
+  reports: string;
+  admin: string;
+}[] = [
+  { role: "Consumer", scan: "Scan & verify packs", flag: "Submit flags", manage: "Own history only", reports: "None", admin: "None" },
+  { role: "Pharmacist", scan: "Scan & verify packs", flag: "Submit flags with evidence", manage: "Pharmacy inventory", reports: "Regional alerts", admin: "None" },
+  { role: "Healthcare Professional", scan: "Scan with patient reference", flag: "Submit clinical flags", manage: "Patient check log", reports: "Professional reports", admin: "None" },
+  { role: "Pharmaceutical Company", scan: "Verify own products", flag: "Respond to flags", manage: "Products, batches, supply events", reports: "Batch analytics", admin: "None" },
+  { role: "Regulatory Officer", scan: "Verify any pack", flag: "Investigate & escalate", manage: "Incidents & public alerts", reports: "Compliance reports", admin: "Deactivate accounts" },
+  { role: "Administrator", scan: "Verify any pack", flag: "View all flags", manage: "All records", reports: "All reports", admin: "Full user, role & system control" },
+];
+
+export type AuditEntry = {
+  id: string;
+  timestamp: string;
+  user: string;
+  action: string;
+  actionType: "Authentication" | "User management" | "Ledger" | "Data export" | "System";
+  ip: string;
+};
+
+export const AUDIT_LOG: AuditEntry[] = [
+  { id: "AUD-88210", timestamp: "2026-08-04 07:22", user: "priya.raman@wissen.com", action: "Forced offline sync queue flush", actionType: "System", ip: "203.0.113.24" },
+  { id: "AUD-88209", timestamp: "2026-08-04 07:05", user: "t.silva@nma.gov", action: "Issued public alert PA-3021 (Queensland)", actionType: "System", ip: "198.51.100.9" },
+  { id: "AUD-88207", timestamp: "2026-08-04 06:48", user: "lena@greenfieldrx.com", action: "Submitted counterfeit flag FLG-7891", actionType: "Ledger", ip: "203.0.113.77" },
+  { id: "AUD-88203", timestamp: "2026-08-04 06:12", user: "amara.osei@wissen.com", action: "Registered batch AMX-2408-B on ledger", actionType: "Ledger", ip: "192.0.2.41" },
+  { id: "AUD-88198", timestamp: "2026-08-04 05:40", user: "jordan.blake@riverbend.com", action: "Failed sign-in attempt (3rd)", actionType: "Authentication", ip: "203.0.113.150" },
+  { id: "AUD-88190", timestamp: "2026-08-03 22:31", user: "priya.raman@wissen.com", action: "Changed role for USR-1008 to Consumer", actionType: "User management", ip: "203.0.113.24" },
+  { id: "AUD-88185", timestamp: "2026-08-03 19:02", user: "t.silva@nma.gov", action: "Exported compliance report RPT-2026-07", actionType: "Data export", ip: "198.51.100.9" },
+  { id: "AUD-88180", timestamp: "2026-08-03 16:44", user: "a.rahman@northside.health", action: "Signed in from new device", actionType: "Authentication", ip: "203.0.113.203" },
+];
