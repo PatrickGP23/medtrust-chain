@@ -94,10 +94,20 @@ const ITEM = {
   alerts: { label: "Regional Alerts", to: "/alerts", icon: BellRing },
   recalls: { label: "Batch Recall Alerts", to: "/recalls", icon: Undo2 },
   proReports: { label: "Professional Reports", to: "/pro-reports", icon: FileText },
+  products: { label: "Products", to: "/products", icon: Pill },
+  supplyChain: { label: "Supply Chain Events", to: "/supply-chain", icon: Workflow },
+  batchAlerts: { label: "Flagged Batch Alerts", to: "/batch-alerts", icon: ShieldAlert },
 } satisfies Record<string, NavItem>;
 
 export const NAV_BY_ROLE: Record<RoleId, NavItem[]> = {
-  manufacturer: [ITEM.dashboard, ITEM.batches, ITEM.shipments, ITEM.reports, ITEM.scans],
+  manufacturer: [
+    ITEM.dashboard,
+    ITEM.products,
+    ITEM.batches,
+    ITEM.supplyChain,
+    ITEM.batchAlerts,
+    ITEM.shipments,
+  ],
   distributor: [ITEM.dashboard, ITEM.shipments, ITEM.inventory, ITEM.scans],
   pharmacy: [ITEM.dashboard, ITEM.scanVerify, ITEM.flag, ITEM.alerts, ITEM.history, ITEM.inventory],
   hcp: [ITEM.dashboard, ITEM.scanVerify, ITEM.recalls, ITEM.proReports, ITEM.flag, ITEM.history],
@@ -105,6 +115,7 @@ export const NAV_BY_ROLE: Record<RoleId, NavItem[]> = {
   regulator: [ITEM.dashboard, ITEM.reports, ITEM.batches, ITEM.scans],
   admin: [ITEM.dashboard, ITEM.users, ITEM.batches, ITEM.reports, ITEM.scans],
 };
+
 
 export type VerdictStatus =
   | "authentic"
