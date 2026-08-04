@@ -1,8 +1,9 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { ShieldCheck, ChevronDown, Bell, User, Settings, LogOut, Menu, Presentation, Check } from "lucide-react";
+import { ShieldCheck, ChevronDown, Bell, User, Settings, LogOut, Menu, Presentation, Check, WifiOff, RefreshCw } from "lucide-react";
 import { useRole } from "@/lib/use-role";
 import { useNotifications } from "@/lib/use-notifications";
+import { useOffline } from "@/lib/use-offline";
 import { NAV_BY_ROLE, PROFILE_BY_ROLE, ROLES, type RoleId } from "@/lib/medauth";
 import { Badge } from "@/components/ui/badge";
 import { ConsentBanner } from "@/components/consent-banner";
@@ -42,6 +43,7 @@ export function AppShell({
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
+          <OfflineBanner />
           <TopBar roleId={roleId} roleLabel={role.label}>
             <MobileNav roleLabel={role.label} items={items} pathname={pathname} roleId={roleId} onChangeRole={changeRole} />
           </TopBar>
@@ -63,6 +65,40 @@ export function AppShell({
           <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-7">{children}</main>
         </div>
       </div>
+    </div>
+  );
+}
+
+function OfflineBanner() {
+  const { offline, pending, syncing, forceSync } = useOffline();
+  if (!offline && !syncing) return null;
+
+  return (
+    <div
+      role="status"
+      className="flex flex-wrap items-center gap-3 border-b border-border bg-muted px-4 py-2.5 text-sm text-muted-foreground sm:px-6"
+    >
+      {offline ? (
+        <WifiOff className="size-4 shrink-0" aria-hidden="true" />
+      ) : (
+        <RefreshCw className="size-4 shrink-0 animate-spin" aria-hidden="true" />
+      )}
+      <p className="font-medium text-foreground">
+        {offline
+          ? `Offline mode — cached results only. ${pending} item${pending === 1 ? "" : "s"} pending sync.`
+          : `Syncing ${pending} item${pending === 1 ? "" : "s"}…`}
+      </p>
+      {!offline && pending > 0 ? null : null}
+      {offline && pending > 0 ? (
+        <button
+          type="button"
+          onClick={forceSync}
+          disabled
+          className="ml-auto rounded-md border border-border bg-card px-2.5 py-1 text-xs font-medium opacity-60"
+        >
+          Sync unavailable offline
+        </button>
+      ) : null}
     </div>
   );
 }
