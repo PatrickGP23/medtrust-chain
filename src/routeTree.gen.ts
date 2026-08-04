@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AlertsRouteImport } from './routes/alerts'
+import { Route as BatchAlertsRouteImport } from './routes/batch-alerts'
 import { Route as BatchesRouteImport } from './routes/batches'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as FlagRouteImport } from './routes/flag'
@@ -19,10 +20,12 @@ import { Route as InventoryRouteImport } from './routes/inventory'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProReportsRouteImport } from './routes/pro-reports'
+import { Route as ProductsRouteImport } from './routes/products'
 import { Route as RecallsRouteImport } from './routes/recalls'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as ScansRouteImport } from './routes/scans'
 import { Route as ShipmentsRouteImport } from './routes/shipments'
+import { Route as SupplyChainRouteImport } from './routes/supply-chain'
 import { Route as UsersRouteImport } from './routes/users'
 import { Route as VerifyRouteImport } from './routes/verify'
 
@@ -34,6 +37,11 @@ const IndexRoute = IndexRouteImport.update({
 const AlertsRoute = AlertsRouteImport.update({
   id: '/alerts',
   path: '/alerts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BatchAlertsRoute = BatchAlertsRouteImport.update({
+  id: '/batch-alerts',
+  path: '/batch-alerts',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BatchesRoute = BatchesRouteImport.update({
@@ -76,6 +84,11 @@ const ProReportsRoute = ProReportsRouteImport.update({
   path: '/pro-reports',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProductsRoute = ProductsRouteImport.update({
+  id: '/products',
+  path: '/products',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RecallsRoute = RecallsRouteImport.update({
   id: '/recalls',
   path: '/recalls',
@@ -96,6 +109,11 @@ const ShipmentsRoute = ShipmentsRouteImport.update({
   path: '/shipments',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SupplyChainRoute = SupplyChainRouteImport.update({
+  id: '/supply-chain',
+  path: '/supply-chain',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UsersRoute = UsersRouteImport.update({
   id: '/users',
   path: '/users',
@@ -110,6 +128,7 @@ const VerifyRoute = VerifyRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/alerts': typeof AlertsRoute
+  '/batch-alerts': typeof BatchAlertsRoute
   '/batches': typeof BatchesRoute
   '/dashboard': typeof DashboardRoute
   '/flag': typeof FlagRoute
@@ -118,16 +137,19 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
   '/pro-reports': typeof ProReportsRoute
+  '/products': typeof ProductsRoute
   '/recalls': typeof RecallsRoute
   '/reports': typeof ReportsRoute
   '/scans': typeof ScansRoute
   '/shipments': typeof ShipmentsRoute
+  '/supply-chain': typeof SupplyChainRoute
   '/users': typeof UsersRoute
   '/verify': typeof VerifyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/alerts': typeof AlertsRoute
+  '/batch-alerts': typeof BatchAlertsRoute
   '/batches': typeof BatchesRoute
   '/dashboard': typeof DashboardRoute
   '/flag': typeof FlagRoute
@@ -136,10 +158,12 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
   '/pro-reports': typeof ProReportsRoute
+  '/products': typeof ProductsRoute
   '/recalls': typeof RecallsRoute
   '/reports': typeof ReportsRoute
   '/scans': typeof ScansRoute
   '/shipments': typeof ShipmentsRoute
+  '/supply-chain': typeof SupplyChainRoute
   '/users': typeof UsersRoute
   '/verify': typeof VerifyRoute
 }
@@ -147,6 +171,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/alerts': typeof AlertsRoute
+  '/batch-alerts': typeof BatchAlertsRoute
   '/batches': typeof BatchesRoute
   '/dashboard': typeof DashboardRoute
   '/flag': typeof FlagRoute
@@ -155,10 +180,12 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
   '/pro-reports': typeof ProReportsRoute
+  '/products': typeof ProductsRoute
   '/recalls': typeof RecallsRoute
   '/reports': typeof ReportsRoute
   '/scans': typeof ScansRoute
   '/shipments': typeof ShipmentsRoute
+  '/supply-chain': typeof SupplyChainRoute
   '/users': typeof UsersRoute
   '/verify': typeof VerifyRoute
 }
@@ -167,6 +194,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/alerts'
+    | '/batch-alerts'
     | '/batches'
     | '/dashboard'
     | '/flag'
@@ -175,16 +203,19 @@ export interface FileRouteTypes {
     | '/login'
     | '/privacy'
     | '/pro-reports'
+    | '/products'
     | '/recalls'
     | '/reports'
     | '/scans'
     | '/shipments'
+    | '/supply-chain'
     | '/users'
     | '/verify'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/alerts'
+    | '/batch-alerts'
     | '/batches'
     | '/dashboard'
     | '/flag'
@@ -193,16 +224,19 @@ export interface FileRouteTypes {
     | '/login'
     | '/privacy'
     | '/pro-reports'
+    | '/products'
     | '/recalls'
     | '/reports'
     | '/scans'
     | '/shipments'
+    | '/supply-chain'
     | '/users'
     | '/verify'
   id:
     | '__root__'
     | '/'
     | '/alerts'
+    | '/batch-alerts'
     | '/batches'
     | '/dashboard'
     | '/flag'
@@ -211,10 +245,12 @@ export interface FileRouteTypes {
     | '/login'
     | '/privacy'
     | '/pro-reports'
+    | '/products'
     | '/recalls'
     | '/reports'
     | '/scans'
     | '/shipments'
+    | '/supply-chain'
     | '/users'
     | '/verify'
   fileRoutesById: FileRoutesById
@@ -222,6 +258,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AlertsRoute: typeof AlertsRoute
+  BatchAlertsRoute: typeof BatchAlertsRoute
   BatchesRoute: typeof BatchesRoute
   DashboardRoute: typeof DashboardRoute
   FlagRoute: typeof FlagRoute
@@ -230,10 +267,12 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   PrivacyRoute: typeof PrivacyRoute
   ProReportsRoute: typeof ProReportsRoute
+  ProductsRoute: typeof ProductsRoute
   RecallsRoute: typeof RecallsRoute
   ReportsRoute: typeof ReportsRoute
   ScansRoute: typeof ScansRoute
   ShipmentsRoute: typeof ShipmentsRoute
+  SupplyChainRoute: typeof SupplyChainRoute
   UsersRoute: typeof UsersRoute
   VerifyRoute: typeof VerifyRoute
 }
@@ -252,6 +291,13 @@ declare module '@tanstack/react-router' {
       path: '/alerts'
       fullPath: '/alerts'
       preLoaderRoute: typeof AlertsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/batch-alerts': {
+      id: '/batch-alerts'
+      path: '/batch-alerts'
+      fullPath: '/batch-alerts'
+      preLoaderRoute: typeof BatchAlertsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/batches': {
@@ -310,6 +356,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProReportsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/products': {
+      id: '/products'
+      path: '/products'
+      fullPath: '/products'
+      preLoaderRoute: typeof ProductsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/recalls': {
       id: '/recalls'
       path: '/recalls'
@@ -338,6 +391,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShipmentsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/supply-chain': {
+      id: '/supply-chain'
+      path: '/supply-chain'
+      fullPath: '/supply-chain'
+      preLoaderRoute: typeof SupplyChainRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/users': {
       id: '/users'
       path: '/users'
@@ -358,6 +418,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AlertsRoute: AlertsRoute,
+  BatchAlertsRoute: BatchAlertsRoute,
   BatchesRoute: BatchesRoute,
   DashboardRoute: DashboardRoute,
   FlagRoute: FlagRoute,
@@ -366,10 +427,12 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   PrivacyRoute: PrivacyRoute,
   ProReportsRoute: ProReportsRoute,
+  ProductsRoute: ProductsRoute,
   RecallsRoute: RecallsRoute,
   ReportsRoute: ReportsRoute,
   ScansRoute: ScansRoute,
   ShipmentsRoute: ShipmentsRoute,
+  SupplyChainRoute: SupplyChainRoute,
   UsersRoute: UsersRoute,
   VerifyRoute: VerifyRoute,
 }

@@ -35,9 +35,11 @@ export function StatusBadge({
 export function toneForState(state: string): Tone {
   const s = state.toLowerCase();
   if (["released", "delivered", "active", "closed", "authentic"].includes(s)) return "success";
-  if (["recalled", "held", "suspended", "critical", "counterfeit"].includes(s)) return "danger";
+  if (["recalled", "held", "suspended", "critical", "counterfeit", "flagged"].includes(s))
+    return "danger";
   if (["in transit", "dispatched", "investigating", "high", "expired", "pending"].includes(s))
     return "warning";
-  if (["in production", "open", "medium"].includes(s)) return "info";
+  if (["in production", "open", "medium", "in review"].includes(s)) return "info";
   return "neutral";
+
 }

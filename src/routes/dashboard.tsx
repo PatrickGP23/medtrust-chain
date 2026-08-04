@@ -28,7 +28,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useRole } from "@/lib/use-role";
 import {
+  COMPANY,
+  FLAGGED_BATCH_ALERTS,
   CONSUMER,
+
   CONSUMER_SCANS,
   HCP,
   PATIENT_CHECKS,
@@ -383,12 +386,98 @@ const STATS: Record<RoleId, Stat[]> = {
   ],
 };
 
+function PharmaDashboard() {
+  const stats = [
+    { label: "Products registered", value: COMPANY.productsRegistered, icon: PackageCheck, hint: "On the ledger" },
+    { label: "Active batches", value: COMPANY.activeBatches, icon: Boxes, hint: "In circulation" },
+    { label: "Flagged batches", value: COMPANY.flaggedBatches, icon: ShieldAlert, hint: "Needs response" },
+    { label: "Supply chain events today", value: COMPANY.eventsToday, icon: Truck, hint: "Ledger writes" },
+  ];
+
+  return (
+    <AppShell
+      title={COMPANY.name}
+      subtitle={COMPANY.tagline}
+      actions={
+        <Button asChild>
+          <Link to="/batches">
+            <PackageCheck className="size-4" /> Register batch
+          </Link>
+        </Button>
+      }
+    >
+      <Card className="rounded-2xl shadow-card">
+        <CardContent className="flex flex-wrap items-center gap-4 py-6">
+          <span className="flex size-16 items-center justify-center rounded-2xl bg-primary-soft text-primary">
+            <ShieldCheck className="size-8" />
+          </span>
+          <div>
+            <p className="text-lg font-semibold text-foreground">{COMPANY.name}</p>
+            <p className="text-sm text-muted-foreground">
+              Company representative · {COMPANY.rep}
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {stats.map((s) => (
+          <Card key={s.label} className="rounded-2xl shadow-card">
+            <CardContent className="pt-6">
+              <div className="flex items-start justify-between">
+                <p className="text-sm font-medium text-muted-foreground">{s.label}</p>
+                <span className="flex size-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                  <s.icon className="size-4" />
+                </span>
+              </div>
+              <p className="mt-3 text-3xl font-semibold tracking-tight text-foreground">{s.value}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{s.hint}</p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <Card className="mt-6 rounded-2xl border-destructive/20 shadow-card">
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <ShieldAlert className="size-4 text-destructive" /> Flagged batches from your company
+          </CardTitle>
+          <Button asChild variant="ghost" size="sm">
+            <Link to="/batch-alerts">Open alerts</Link>
+          </Button>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {FLAGGED_BATCH_ALERTS.map((a) => (
+            <div key={a.id} className="rounded-xl border border-border p-3">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <p className="text-sm font-medium text-foreground">
+                  {a.product} · {a.batch}
+                </p>
+                <StatusBadge
+                  tone={a.severity === "High" ? "danger" : a.severity === "Medium" ? "warning" : "neutral"}
+                >
+                  {a.severity}
+                </StatusBadge>
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {a.role} · {a.location} · {a.date}
+              </p>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+    </AppShell>
+  );
+}
+
 function DashboardPage() {
   const { role, roleId } = useRole();
 
   if (roleId === "consumer") return <ConsumerDashboard />;
   if (roleId === "pharmacy") return <PharmacistDashboard />;
   if (roleId === "hcp") return <HcpDashboard />;
+  if (roleId === "manufacturer") return <PharmaDashboard />;
+
 
   return (
     <AppShell

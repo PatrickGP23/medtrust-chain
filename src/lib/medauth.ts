@@ -12,6 +12,9 @@ import {
   BellRing,
   Undo2,
   FileText,
+  Pill,
+  Workflow,
+
   type LucideIcon,
 } from "lucide-react";
 
@@ -94,10 +97,20 @@ const ITEM = {
   alerts: { label: "Regional Alerts", to: "/alerts", icon: BellRing },
   recalls: { label: "Batch Recall Alerts", to: "/recalls", icon: Undo2 },
   proReports: { label: "Professional Reports", to: "/pro-reports", icon: FileText },
+  products: { label: "Products", to: "/products", icon: Pill },
+  supplyChain: { label: "Supply Chain Events", to: "/supply-chain", icon: Workflow },
+  batchAlerts: { label: "Flagged Batch Alerts", to: "/batch-alerts", icon: ShieldAlert },
 } satisfies Record<string, NavItem>;
 
 export const NAV_BY_ROLE: Record<RoleId, NavItem[]> = {
-  manufacturer: [ITEM.dashboard, ITEM.batches, ITEM.shipments, ITEM.reports, ITEM.scans],
+  manufacturer: [
+    ITEM.dashboard,
+    ITEM.products,
+    ITEM.batches,
+    ITEM.supplyChain,
+    ITEM.batchAlerts,
+    ITEM.shipments,
+  ],
   distributor: [ITEM.dashboard, ITEM.shipments, ITEM.inventory, ITEM.scans],
   pharmacy: [ITEM.dashboard, ITEM.scanVerify, ITEM.flag, ITEM.alerts, ITEM.history, ITEM.inventory],
   hcp: [ITEM.dashboard, ITEM.scanVerify, ITEM.recalls, ITEM.proReports, ITEM.flag, ITEM.history],
@@ -105,6 +118,7 @@ export const NAV_BY_ROLE: Record<RoleId, NavItem[]> = {
   regulator: [ITEM.dashboard, ITEM.reports, ITEM.batches, ITEM.scans],
   admin: [ITEM.dashboard, ITEM.users, ITEM.batches, ITEM.reports, ITEM.scans],
 };
+
 
 export type VerdictStatus =
   | "authentic"
@@ -434,4 +448,100 @@ export const RECALL_ALERTS: RecallAlert[] = [
   { id: "RC-2198", medication: "Atorvastatin 20 mg (ATV-2312-K)", manufacturer: "Unregistered source", reason: "Cloned serials detected; counterfeit product in circulation.", date: "2026-08-02", regions: "Greater Brisbane, QLD", specialty: "Cardiology" },
   { id: "RC-2190", medication: "Azithromycin 250 mg (AZI-2403-F)", manufacturer: "WISSEN Pharma Works", reason: "Out-of-specification dissolution result in stability testing.", date: "2026-07-19", regions: "QLD", specialty: "Infectious Disease" },
   { id: "RC-2184", medication: "Paracetamol 1 g (PCM-2205-B)", manufacturer: "WISSEN Pharma Works", reason: "Mislabelled expiry date on secondary carton.", date: "2026-06-28", regions: "National", specialty: "General Medicine" },
+];
+
+/* ---------- Pharmaceutical Company Representative ---------- */
+
+export const COMPANY = {
+  name: "WISSEN Pharma Works",
+  rep: "Amara Osei",
+  tagline: "Registered manufacturer · Licence AU-MFG-4417",
+  productsRegistered: 18,
+  activeBatches: 32,
+  flaggedBatches: 2,
+  eventsToday: 47,
+};
+
+export type Product = {
+  id: string;
+  name: string;
+  category: string;
+  ingredient: string;
+  status: "Active" | "Discontinued" | "In review";
+  description: string;
+};
+
+export const PRODUCTS: Product[] = [
+  { id: "PRD-001", name: "Amoxicillin 500 mg", category: "Antibiotic", ingredient: "Amoxicillin trihydrate", status: "Active", description: "Broad-spectrum penicillin capsules for bacterial infections." },
+  { id: "PRD-002", name: "Metformin 850 mg", category: "Antidiabetic", ingredient: "Metformin hydrochloride", status: "In review", description: "First-line oral therapy for type 2 diabetes." },
+  { id: "PRD-003", name: "Ibuprofen 400 mg", category: "Analgesic", ingredient: "Ibuprofen", status: "Active", description: "NSAID tablets for pain, fever and inflammation." },
+  { id: "PRD-004", name: "Azithromycin 250 mg", category: "Antibiotic", ingredient: "Azithromycin dihydrate", status: "Active", description: "Macrolide antibiotic for respiratory tract infections." },
+  { id: "PRD-005", name: "Paracetamol 1 g", category: "Analgesic", ingredient: "Paracetamol", status: "Discontinued", description: "Legacy 1 g presentation, superseded by 500 mg line." },
+];
+
+export type PharmaBatch = {
+  id: string;
+  product: string;
+  manufactured: string;
+  expiry: string;
+  status: "Active" | "Expired" | "Flagged" | "Recalled";
+  barcode: string;
+  warehouse: string;
+  quantity: number;
+};
+
+export const PHARMA_BATCHES: PharmaBatch[] = [
+  { id: "AMX-2401-A", product: "Amoxicillin 500 mg", manufactured: "2026-01-14", expiry: "2028-01-13", status: "Active", barcode: "8901234567890", warehouse: "Northgate WH-1", quantity: 24000 },
+  { id: "IBU-2402-D", product: "Ibuprofen 400 mg", manufactured: "2026-02-01", expiry: "2028-01-31", status: "Active", barcode: "8903334445556", warehouse: "Northgate WH-2", quantity: 18500 },
+  { id: "ATV-2312-K", product: "Atorvastatin 20 mg", manufactured: "2025-12-02", expiry: "2027-12-01", status: "Flagged", barcode: "8909999000111", warehouse: "Southbank WH-3", quantity: 12200 },
+  { id: "MET-2309-C", product: "Metformin 850 mg", manufactured: "2025-09-08", expiry: "2027-09-07", status: "Recalled", barcode: "8905550123456", warehouse: "Northgate WH-1", quantity: 40000 },
+  { id: "PCM-2205-B", product: "Paracetamol 1 g", manufactured: "2024-05-11", expiry: "2026-05-10", status: "Expired", barcode: "8901111222333", warehouse: "Southbank WH-3", quantity: 15100 },
+];
+
+export type SupplyEvent = {
+  id: string;
+  stage: "Manufacture" | "Warehouse" | "Distribution" | "Pharmacy" | "Consumer";
+  type: string;
+  location: string;
+  timestamp: string;
+  notes: string;
+  hash: string;
+};
+
+export const SUPPLY_EVENTS: Record<string, SupplyEvent[]> = {
+  "AMX-2401-A": [
+    { id: "EV-8801", stage: "Manufacture", type: "Produced", location: "Northgate Plant, Brisbane QLD", timestamp: "2026-01-14 09:12", notes: "24,000 units minted with unique serials.", hash: "0x9ac4f2…21f8" },
+    { id: "EV-8804", stage: "Warehouse", type: "Received", location: "Northgate WH-1", timestamp: "2026-01-15 13:02", notes: "QA release certificate attached.", hash: "0x3f4a17…9c02" },
+    { id: "EV-8809", stage: "Distribution", type: "Shipped", location: "WISSEN Logistics, Hub 4", timestamp: "2026-01-19 14:40", notes: "Cold-chain not required. Seal 4471 intact.", hash: "0x51de88…8b02" },
+    { id: "EV-8815", stage: "Pharmacy", type: "Received", location: "Greenfield Pharmacy, Brisbane", timestamp: "2026-01-23 08:05", notes: "4,800 units checked in, all serials matched.", hash: "0x77aa03…c410" },
+    { id: "EV-8822", stage: "Consumer", type: "Dispensed", location: "Greenfield Pharmacy counter", timestamp: "2026-02-03 09:14", notes: "Verified authentic at point of sale.", hash: "0xb6c1d9…4e77" },
+  ],
+  "IBU-2402-D": [
+    { id: "EV-8901", stage: "Manufacture", type: "Produced", location: "Northgate Plant, Brisbane QLD", timestamp: "2026-02-01 07:30", notes: "18,500 units minted.", hash: "0x1d77ba…3301" },
+    { id: "EV-8905", stage: "Warehouse", type: "Inspected", location: "Northgate WH-2", timestamp: "2026-02-02 11:15", notes: "Random sample inspection passed.", hash: "0x8e20cc…7742" },
+    { id: "EV-8910", stage: "Distribution", type: "Shipped", location: "WISSEN Logistics, Hub 2", timestamp: "2026-02-03 06:48", notes: "En route to Northside Hospital.", hash: "0x44b901…af18" },
+  ],
+  "ATV-2312-K": [
+    { id: "EV-8710", stage: "Manufacture", type: "Produced", location: "Southbank Plant, Brisbane QLD", timestamp: "2025-12-02 10:05", notes: "12,200 units minted.", hash: "0x2ff561…0a93" },
+    { id: "EV-8718", stage: "Warehouse", type: "Received", location: "Southbank WH-3", timestamp: "2025-12-03 09:41", notes: "Stored in bay B12.", hash: "0x70cd4e…5b26" },
+    { id: "EV-8740", stage: "Pharmacy", type: "Flagged", location: "Greenfield Pharmacy, Brisbane", timestamp: "2026-02-02 11:31", notes: "Cloned serials detected on retail packs.", hash: "0xcc19af…6d55" },
+  ],
+};
+
+export type FlaggedBatchAlert = {
+  id: string;
+  batch: string;
+  product: string;
+  flaggedBy: string;
+  role: string;
+  location: string;
+  date: string;
+  severity: "Low" | "Medium" | "High";
+  description: string;
+};
+
+export const FLAGGED_BATCH_ALERTS: FlaggedBatchAlert[] = [
+  { id: "FB-2201", batch: "ATV-2312-K", product: "Atorvastatin 20 mg", flaggedBy: "Lena Fischer", role: "Pharmacist", location: "Greenfield Pharmacy, Brisbane QLD", date: "2026-08-02", severity: "High", description: "14 packs presented with duplicate serial numbers and a mismatched holographic seal. Stock quarantined on site." },
+  { id: "FB-2196", batch: "MET-2309-C", product: "Metformin 850 mg", flaggedBy: "Tomas Silva", role: "Regulator", location: "National Medicines Authority, Sydney NSW", date: "2026-07-28", severity: "High", description: "Recalled batch still circulating in Gold Coast retail outlets three weeks after recall notice." },
+  { id: "FB-2188", batch: "IBU-2402-D", product: "Ibuprofen 400 mg", flaggedBy: "Dr Aisha Rahman", role: "Healthcare Professional", location: "Northside Hospital, Ward 4B", date: "2026-07-19", severity: "Medium", description: "Carton print quality inconsistent with prior deliveries; serials verified authentic on the ledger." },
 ];
