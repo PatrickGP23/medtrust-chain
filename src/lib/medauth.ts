@@ -8,6 +8,8 @@ import {
   Users,
   History,
   Lock,
+  Flag,
+  BellRing,
   type LucideIcon,
 } from "lucide-react";
 
@@ -86,7 +88,7 @@ const ITEM = {
 export const NAV_BY_ROLE: Record<RoleId, NavItem[]> = {
   manufacturer: [ITEM.dashboard, ITEM.batches, ITEM.shipments, ITEM.reports, ITEM.scans],
   distributor: [ITEM.dashboard, ITEM.shipments, ITEM.inventory, ITEM.scans],
-  pharmacy: [ITEM.dashboard, ITEM.inventory, ITEM.verify, ITEM.scans],
+  pharmacy: [ITEM.dashboard, ITEM.scanVerify, ITEM.flag, ITEM.alerts, ITEM.history, ITEM.inventory],
   consumer: [ITEM.dashboard, ITEM.scanVerify, ITEM.history, ITEM.privacy],
   regulator: [ITEM.dashboard, ITEM.reports, ITEM.batches, ITEM.scans],
   admin: [ITEM.dashboard, ITEM.users, ITEM.batches, ITEM.reports, ITEM.scans],
