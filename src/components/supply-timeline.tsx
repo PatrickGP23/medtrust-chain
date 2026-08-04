@@ -23,7 +23,7 @@ export function SupplyTimeline({
         Supply chain timeline
       </p>
 
-      <ol className="mt-5 grid gap-5 sm:grid-cols-5 sm:gap-2">
+      <ol className="mt-5 grid gap-5 sm:grid-cols-5 sm:gap-x-3">
         {steps.map((step, i) => {
           const Icon = ICONS[i % ICONS.length] ?? ShieldCheck;
           return (
@@ -52,7 +52,7 @@ export function SupplyTimeline({
               <div className="min-w-0 break-words sm:mt-2 sm:px-1">
                 <p
                   className={cn(
-                    "text-sm font-semibold leading-tight",
+                    "text-[13px] font-semibold leading-tight",
                     step.done ? "text-primary" : "text-muted-foreground",
                   )}
                 >
