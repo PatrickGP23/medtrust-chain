@@ -1,0 +1,288 @@
+import {
+  LayoutDashboard,
+  ScanLine,
+  PackageCheck,
+  Truck,
+  Boxes,
+  ShieldAlert,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
+
+export type RoleId =
+  | "manufacturer"
+  | "distributor"
+  | "pharmacy"
+  | "consumer"
+  | "regulator"
+  | "admin";
+
+export type Role = {
+  id: RoleId;
+  label: string;
+  org: string;
+  description: string;
+};
+
+export const ROLES: Role[] = [
+  {
+    id: "manufacturer",
+    label: "Manufacturer",
+    org: "WISSEN Pharma Works",
+    description: "Registers batches and mints blockchain serial identities.",
+  },
+  {
+    id: "distributor",
+    label: "Distributor",
+    org: "WISSEN Logistics",
+    description: "Moves verified shipments across the supply chain.",
+  },
+  {
+    id: "pharmacy",
+    label: "Pharmacy",
+    org: "Greenfield Pharmacy",
+    description: "Receives stock and dispenses authenticated medication.",
+  },
+  {
+    id: "consumer",
+    label: "Consumer",
+    org: "Public portal",
+    description: "Scans a pack barcode to confirm authenticity.",
+  },
+  {
+    id: "regulator",
+    label: "Regulator",
+    org: "National Medicines Authority",
+    description: "Monitors counterfeit alerts and issues recalls.",
+  },
+  {
+    id: "admin",
+    label: "System Admin",
+    org: "WISSEN Group",
+    description: "Manages users, roles and ledger health.",
+  },
+];
+
+export type NavItem = { label: string; to: string; icon: LucideIcon };
+
+const ITEM = {
+  dashboard: { label: "Dashboard", to: "/dashboard", icon: LayoutDashboard },
+  verify: { label: "Verify Pack", to: "/", icon: ScanLine },
+  scans: { label: "Scan History", to: "/scans", icon: ScanLine },
+  batches: { label: "Batches", to: "/batches", icon: PackageCheck },
+  shipments: { label: "Shipments", to: "/shipments", icon: Truck },
+  inventory: { label: "Inventory", to: "/inventory", icon: Boxes },
+  reports: { label: "Counterfeit Reports", to: "/reports", icon: ShieldAlert },
+  users: { label: "Users & Roles", to: "/users", icon: Users },
+} satisfies Record<string, NavItem>;
+
+export const NAV_BY_ROLE: Record<RoleId, NavItem[]> = {
+  manufacturer: [ITEM.dashboard, ITEM.batches, ITEM.shipments, ITEM.reports, ITEM.scans],
+  distributor: [ITEM.dashboard, ITEM.shipments, ITEM.inventory, ITEM.scans],
+  pharmacy: [ITEM.dashboard, ITEM.inventory, ITEM.verify, ITEM.scans],
+  consumer: [ITEM.dashboard, ITEM.verify, ITEM.scans],
+  regulator: [ITEM.dashboard, ITEM.reports, ITEM.batches, ITEM.scans],
+  admin: [ITEM.dashboard, ITEM.users, ITEM.batches, ITEM.reports, ITEM.scans],
+};
+
+export type VerdictStatus = "authentic" | "counterfeit" | "recalled" | "expired";
+
+export type PackRecord = {
+  barcode: string;
+  product: string;
+  strength: string;
+  batch: string;
+  manufacturer: string;
+  manufactured: string;
+  expiry: string;
+  status: VerdictStatus;
+  note: string;
+  chain: { stage: string; actor: string; timestamp: string; hash: string }[];
+};
+
+export const PACKS: PackRecord[] = [
+  {
+    barcode: "8901234567890",
+    product: "Amoxicillin",
+    strength: "500 mg capsules",
+    batch: "AMX-2401-A",
+    manufacturer: "WISSEN Pharma Works",
+    manufactured: "2026-01-14",
+    expiry: "2028-01-13",
+    status: "authentic",
+    note: "Serial matches the ledger and has not been dispensed before.",
+    chain: [
+      { stage: "Minted", actor: "WISSEN Pharma Works", timestamp: "2026-01-14 09:12", hash: "0x9ac4…21f8" },
+      { stage: "Shipped", actor: "WISSEN Logistics", timestamp: "2026-01-19 14:40", hash: "0x51de…8b02" },
+      { stage: "Received", actor: "Greenfield Pharmacy", timestamp: "2026-01-23 08:05", hash: "0x77aa…c410" },
+    ],
+  },
+  {
+    barcode: "8909999000111",
+    product: "Atorvastatin",
+    strength: "20 mg tablets",
+    batch: "ATV-2312-K",
+    manufacturer: "Unregistered source",
+    manufactured: "2025-12-02",
+    expiry: "2027-12-01",
+    status: "counterfeit",
+    note: "No ledger entry exists for this serial. Do not dispense or consume.",
+    chain: [
+      { stage: "Scan attempt", actor: "Greenfield Pharmacy", timestamp: "2026-02-02 11:31", hash: "—" },
+    ],
+  },
+  {
+    barcode: "8905550123456",
+    product: "Metformin",
+    strength: "850 mg tablets",
+    batch: "MET-2309-C",
+    manufacturer: "WISSEN Pharma Works",
+    manufactured: "2025-09-08",
+    expiry: "2027-09-07",
+    status: "recalled",
+    note: "Batch MET-2309-C was recalled on 2026-01-30 for packaging integrity.",
+    chain: [
+      { stage: "Minted", actor: "WISSEN Pharma Works", timestamp: "2025-09-08 07:55", hash: "0x2b10…6d3c" },
+      { stage: "Recalled", actor: "National Medicines Authority", timestamp: "2026-01-30 16:20", hash: "0xdd41…9a77" },
+    ],
+  },
+  {
+    barcode: "8901111222333",
+    product: "Paracetamol",
+    strength: "1 g tablets",
+    batch: "PCM-2205-B",
+    manufacturer: "WISSEN Pharma Works",
+    manufactured: "2024-05-11",
+    expiry: "2026-05-10",
+    status: "expired",
+    note: "Genuine pack, but past its expiry date. Return for safe disposal.",
+    chain: [
+      { stage: "Minted", actor: "WISSEN Pharma Works", timestamp: "2024-05-11 10:02", hash: "0x6f88…1e40" },
+      { stage: "Dispensed", actor: "Greenfield Pharmacy", timestamp: "2024-08-02 12:44", hash: "0xa903…77b1" },
+    ],
+  },
+];
+
+export const VERDICT_META: Record<
+  VerdictStatus,
+  { label: string; tone: "success" | "danger" | "warning" }
+> = {
+  authentic: { label: "Authentic", tone: "success" },
+  counterfeit: { label: "Counterfeit", tone: "danger" },
+  recalled: { label: "Recalled", tone: "danger" },
+  expired: { label: "Expired", tone: "warning" },
+};
+
+export function lookupPack(code: string): PackRecord | null {
+  const clean = code.replace(/\s|-/g, "");
+  return PACKS.find((p) => p.barcode === clean) ?? null;
+}
+
+export type Batch = {
+  id: string;
+  product: string;
+  units: number;
+  released: string;
+  expiry: string;
+  state: "In production" | "Released" | "In transit" | "Recalled";
+};
+
+export const BATCHES: Batch[] = [
+  { id: "AMX-2401-A", product: "Amoxicillin 500 mg", units: 24000, released: "2026-01-14", expiry: "2028-01-13", state: "Released" },
+  { id: "MET-2309-C", product: "Metformin 850 mg", units: 40000, released: "2025-09-08", expiry: "2027-09-07", state: "Recalled" },
+  { id: "IBU-2402-D", product: "Ibuprofen 400 mg", units: 18500, released: "2026-02-01", expiry: "2028-01-31", state: "In transit" },
+  { id: "AZI-2403-F", product: "Azithromycin 250 mg", units: 9600, released: "—", expiry: "2028-03-12", state: "In production" },
+];
+
+export type Shipment = {
+  id: string;
+  from: string;
+  to: string;
+  batches: string;
+  units: number;
+  eta: string;
+  state: "Dispatched" | "In transit" | "Delivered" | "Held";
+};
+
+export const SHIPMENTS: Shipment[] = [
+  { id: "SHP-10241", from: "WISSEN Pharma Works", to: "Greenfield Pharmacy", batches: "AMX-2401-A", units: 4800, eta: "2026-02-06", state: "In transit" },
+  { id: "SHP-10238", from: "WISSEN Pharma Works", to: "Northside Hospital", batches: "IBU-2402-D", units: 6200, eta: "2026-02-04", state: "Dispatched" },
+  { id: "SHP-10225", from: "WISSEN Logistics", to: "Riverbend Chemist", batches: "MET-2309-C", units: 3000, eta: "2026-01-31", state: "Held" },
+  { id: "SHP-10219", from: "WISSEN Logistics", to: "Greenfield Pharmacy", batches: "PCM-2205-B", units: 5100, eta: "2026-01-24", state: "Delivered" },
+];
+
+export type InventoryRow = {
+  product: string;
+  batch: string;
+  onHand: number;
+  expiry: string;
+  verified: boolean;
+};
+
+export const INVENTORY: InventoryRow[] = [
+  { product: "Amoxicillin 500 mg", batch: "AMX-2401-A", onHand: 420, expiry: "2028-01-13", verified: true },
+  { product: "Ibuprofen 400 mg", batch: "IBU-2402-D", onHand: 260, expiry: "2028-01-31", verified: true },
+  { product: "Metformin 850 mg", batch: "MET-2309-C", onHand: 85, expiry: "2027-09-07", verified: false },
+  { product: "Paracetamol 1 g", batch: "PCM-2205-B", onHand: 40, expiry: "2026-05-10", verified: false },
+];
+
+export type Report = {
+  id: string;
+  product: string;
+  barcode: string;
+  reportedBy: string;
+  location: string;
+  date: string;
+  severity: "Critical" | "High" | "Medium";
+  state: "Open" | "Investigating" | "Closed";
+};
+
+export const REPORTS: Report[] = [
+  { id: "CR-4471", product: "Atorvastatin 20 mg", barcode: "8909999000111", reportedBy: "Greenfield Pharmacy", location: "Brisbane, QLD", date: "2026-02-02", severity: "Critical", state: "Investigating" },
+  { id: "CR-4468", product: "Amoxicillin 500 mg", barcode: "8901234500099", reportedBy: "Consumer scan", location: "Cairns, QLD", date: "2026-01-28", severity: "High", state: "Open" },
+  { id: "CR-4452", product: "Metformin 850 mg", barcode: "8905550123456", reportedBy: "National Medicines Authority", location: "Sydney, NSW", date: "2026-01-30", severity: "High", state: "Investigating" },
+  { id: "CR-4430", product: "Paracetamol 1 g", barcode: "8901111000777", reportedBy: "Riverbend Chemist", location: "Perth, WA", date: "2026-01-11", severity: "Medium", state: "Closed" },
+];
+
+export type ScanRow = {
+  id: string;
+  barcode: string;
+  product: string;
+  status: VerdictStatus;
+  scannedBy: string;
+  timestamp: string;
+};
+
+export const SCANS: ScanRow[] = [
+  { id: "SC-90231", barcode: "8901234567890", product: "Amoxicillin 500 mg", status: "authentic", scannedBy: "Greenfield Pharmacy", timestamp: "2026-02-03 09:14" },
+  { id: "SC-90230", barcode: "8909999000111", product: "Atorvastatin 20 mg", status: "counterfeit", scannedBy: "Greenfield Pharmacy", timestamp: "2026-02-02 11:31" },
+  { id: "SC-90228", barcode: "8905550123456", product: "Metformin 850 mg", status: "recalled", scannedBy: "Consumer portal", timestamp: "2026-02-01 18:02" },
+  { id: "SC-90224", barcode: "8901111222333", product: "Paracetamol 1 g", status: "expired", scannedBy: "Consumer portal", timestamp: "2026-01-30 07:48" },
+  { id: "SC-90219", barcode: "8901234567890", product: "Amoxicillin 500 mg", status: "authentic", scannedBy: "Northside Hospital", timestamp: "2026-01-29 15:26" },
+];
+
+export type UserRow = {
+  name: string;
+  email: string;
+  role: string;
+  org: string;
+  state: "Active" | "Pending" | "Suspended";
+};
+
+export const USERS: UserRow[] = [
+  { name: "Amara Osei", email: "amara.osei@wissen.com", role: "Manufacturer", org: "WISSEN Pharma Works", state: "Active" },
+  { name: "Dev Patel", email: "dev.patel@wissen.com", role: "Distributor", org: "WISSEN Logistics", state: "Active" },
+  { name: "Lena Fischer", email: "lena@greenfieldrx.com", role: "Pharmacy", org: "Greenfield Pharmacy", state: "Active" },
+  { name: "Tomas Silva", email: "t.silva@nma.gov", role: "Regulator", org: "National Medicines Authority", state: "Active" },
+  { name: "Priya Raman", email: "priya.raman@wissen.com", role: "System Admin", org: "WISSEN Group", state: "Active" },
+  { name: "Jordan Blake", email: "jordan.blake@riverbend.com", role: "Pharmacy", org: "Riverbend Chemist", state: "Pending" },
+];
+
+export const SCAN_TREND = [
+  { month: "Sep", authentic: 1820, flagged: 24 },
+  { month: "Oct", authentic: 2140, flagged: 31 },
+  { month: "Nov", authentic: 2390, flagged: 28 },
+  { month: "Dec", authentic: 2610, flagged: 44 },
+  { month: "Jan", authentic: 3120, flagged: 57 },
+  { month: "Feb", authentic: 1180, flagged: 19 },
+];
