@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { MapPin, History, BellRing, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
+import { LocationPrecisionNote } from "@/components/location-precision-note";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -78,6 +79,7 @@ function PrivacyPage() {
                   <div>
                     <p className="text-sm font-medium text-foreground">{s.label}</p>
                     <p className="text-xs text-muted-foreground">{s.help}</p>
+                    {s.id === "location" ? <LocationPrecisionNote className="mt-2" /> : null}
                   </div>
                 </div>
                 <Switch
