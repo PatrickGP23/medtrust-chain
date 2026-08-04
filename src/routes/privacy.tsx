@@ -81,7 +81,7 @@ function PrivacyPage() {
                   </div>
                 </div>
                 <Switch
-                  checked={values[s.id]}
+                  checked={values[s.id] ?? false}
                   onCheckedChange={(v) => setValues((prev) => ({ ...prev, [s.id]: v }))}
                   aria-label={s.label}
                 />
