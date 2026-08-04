@@ -1,6 +1,6 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { ShieldCheck, ChevronDown, Bell, User, Settings, LogOut, Menu } from "lucide-react";
+import { ShieldCheck, ChevronDown, Bell, User, Settings, LogOut, Menu, Presentation, Check } from "lucide-react";
 import { useRole } from "@/lib/use-role";
 import { useNotifications } from "@/lib/use-notifications";
 import { NAV_BY_ROLE, PROFILE_BY_ROLE, ROLES, type RoleId } from "@/lib/medauth";
@@ -217,7 +217,7 @@ function TopBar({
   const profile = PROFILE_BY_ROLE[roleId];
 
   return (
-    <div className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-border bg-card px-4 sm:px-6">
+    <div className="sticky top-10 z-20 flex h-14 items-center justify-between gap-3 border-b border-border bg-card px-4 sm:px-6">
       <div className="flex items-center gap-1 sm:gap-2">
       {children}
       <Link to="/" className="flex items-center gap-2">
