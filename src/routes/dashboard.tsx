@@ -11,6 +11,9 @@ import {
   Flag,
   BellRing,
   History,
+  Activity,
+  ScrollText,
+  ShieldQuestion,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -28,6 +31,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useRole } from "@/lib/use-role";
 import {
+  ADMIN,
+  ADMIN_USERS,
+  ROLE_USER_COUNTS,
+  SYSTEM_ALERTS,
+  SYSTEM_HEALTH,
+  OFFLINE_QUEUE,
   COMPANY,
   FLAGGED_BATCH_ALERTS,
   REGULATOR,
@@ -556,6 +565,112 @@ function RegulatorDashboard() {
   );
 }
 
+function AdminDashboard() {
+  const pendingUsers = ADMIN_USERS.filter((u) => u.state === "Pending").length;
+
+  return (
+    <AppShell
+      title={`Welcome, ${ADMIN.name}`}
+      subtitle={`${ADMIN.org} · ${ADMIN.title}`}
+      actions={
+        <Button asChild>
+          <Link to="/users">
+            <Users className="size-4" /> Manage users
+          </Link>
+        </Button>
+      }
+    >
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {SYSTEM_HEALTH.map((h) => (
+          <Card key={h.label} className="rounded-2xl shadow-card">
+            <CardContent className="pt-6">
+              <div className="flex items-start justify-between">
+                <p className="text-sm font-medium text-muted-foreground">{h.label}</p>
+                <StatusBadge tone={h.state === "Operational" ? "success" : "danger"}>
+                  {h.state}
+                </StatusBadge>
+              </div>
+              <p className="mt-3 text-xs text-muted-foreground">{h.detail}</p>
+            </CardContent>
+          </Card>
+        ))}
+        <Card className="rounded-2xl shadow-card">
+          <CardContent className="pt-6">
+            <div className="flex items-start justify-between">
+              <p className="text-sm font-medium text-muted-foreground">Offline sync queue</p>
+              <span className="flex size-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                <Boxes className="size-4" />
+              </span>
+            </div>
+            <p className="mt-3 text-3xl font-semibold tracking-tight">{OFFLINE_QUEUE.pending}</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Pending items · last sync {OFFLINE_QUEUE.lastSync}
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Button asChild variant="secondary">
+          <Link to="/permissions">
+            <ShieldQuestion className="size-4" /> Roles & permissions
+          </Link>
+        </Button>
+        <Button asChild variant="secondary">
+          <Link to="/integrations">
+            <Activity className="size-4" /> System integrations
+          </Link>
+        </Button>
+        <Button asChild variant="secondary">
+          <Link to="/audit-log">
+            <ScrollText className="size-4" /> Audit log
+          </Link>
+        </Button>
+      </div>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1fr]">
+        <Card className="rounded-2xl shadow-card">
+          <CardHeader>
+            <CardTitle className="text-base">Users by role</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {ROLE_USER_COUNTS.map((r) => (
+              <div
+                key={r.role}
+                className="flex items-center justify-between border-b border-border/60 pb-2 text-sm last:border-0 last:pb-0"
+              >
+                <span className="text-muted-foreground">{r.role}</span>
+                <span className="font-semibold">{r.count.toLocaleString()}</span>
+              </div>
+            ))}
+            <p className="pt-1 text-xs text-muted-foreground">
+              {pendingUsers} account{pendingUsers === 1 ? "" : "s"} awaiting approval.
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl shadow-card">
+          <CardHeader>
+            <CardTitle className="text-base">System alerts</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {SYSTEM_ALERTS.map((a) => (
+              <div key={a.id} className="rounded-xl border border-border p-3">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-mono text-xs text-muted-foreground">{a.id}</span>
+                  <StatusBadge tone={toneForState(a.severity)}>{a.severity}</StatusBadge>
+                </div>
+                <p className="mt-2 text-sm font-medium">{a.message}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{a.timestamp}</p>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      </div>
+    </AppShell>
+  );
+}
+
 function DashboardPage() {
   const { role, roleId } = useRole();
 
@@ -564,6 +679,7 @@ function DashboardPage() {
   if (roleId === "hcp") return <HcpDashboard />;
   if (roleId === "manufacturer") return <PharmaDashboard />;
   if (roleId === "regulator") return <RegulatorDashboard />;
+  if (roleId === "admin") return <AdminDashboard />;
 
 
 
