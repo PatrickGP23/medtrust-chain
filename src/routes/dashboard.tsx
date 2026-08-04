@@ -30,6 +30,9 @@ import { useRole } from "@/lib/use-role";
 import {
   COMPANY,
   FLAGGED_BATCH_ALERTS,
+  REGULATOR,
+  INCIDENTS,
+
   CONSUMER,
 
   CONSUMER_SCANS,
