@@ -1,7 +1,9 @@
-import { Link, useRouterState } from "@tanstack/react-router";
-import { ShieldCheck, ChevronDown } from "lucide-react";
+import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
+import { ShieldCheck, ChevronDown, Bell, User, Settings, LogOut } from "lucide-react";
 import { useRole } from "@/lib/use-role";
-import { NAV_BY_ROLE, ROLES, type RoleId } from "@/lib/medauth";
+import { useNotifications } from "@/lib/use-notifications";
+import { NAV_BY_ROLE, PROFILE_BY_ROLE, ROLES, type RoleId } from "@/lib/medauth";
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
