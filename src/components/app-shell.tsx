@@ -86,7 +86,7 @@ function PhoneFrame({ children }: { children: React.ReactNode }) {
   return (
     <div className="w-full max-w-[375px] shrink-0 rounded-[2.75rem] border border-border bg-foreground/90 p-2.5 shadow-card">
       <div className="relative h-[720px] max-h-[78vh] min-h-[560px] overflow-hidden rounded-[2.25rem] bg-background">
-        <div className="pointer-events-none absolute left-1/2 top-2 z-40 h-6 w-28 -translate-x-1/2 rounded-full bg-foreground/90" />
+        <div className="pointer-events-none absolute left-1/2 top-2 z-40 h-5 w-24 -translate-x-1/2 rounded-full bg-foreground/90" />
         {children}
       </div>
     </div>
@@ -165,7 +165,7 @@ function TopBar({ roleId, roleLabel }: { roleId: RoleId; roleLabel: string }) {
   const profile = PROFILE_BY_ROLE[roleId];
 
   return (
-    <div className="flex h-16 shrink-0 items-end justify-between gap-2 border-b border-border bg-card px-4 pb-2">
+    <div className="flex h-[4.75rem] shrink-0 items-end justify-between gap-2 border-b border-border bg-card px-4 pb-2">
       <Link to="/" className="flex min-w-0 items-center gap-2">
         <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
           <ShieldCheck className="size-4" />
