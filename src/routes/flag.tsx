@@ -9,12 +9,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PHARMACY } from "@/lib/medauth";
 
-type FlagSearch = { product?: string; batch?: string };
+type FlagSearch = { product?: string | undefined; batch?: string | undefined };
 
 export const Route = createFileRoute("/flag")({
   validateSearch: (search: Record<string, unknown>): FlagSearch => ({
-    product: typeof search.product === "string" ? search.product.slice(0, 80) : undefined,
-    batch: typeof search.batch === "string" ? search.batch.slice(0, 40) : undefined,
+    product: typeof search["product"] === "string" ? search["product"].slice(0, 80) : undefined,
+    batch: typeof search["batch"] === "string" ? search["batch"].slice(0, 40) : undefined,
   }),
   head: () => ({
     meta: [
