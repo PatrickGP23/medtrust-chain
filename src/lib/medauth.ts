@@ -79,6 +79,8 @@ const ITEM = {
   scanVerify: { label: "Scan & Verify", to: "/verify", icon: ScanLine },
   history: { label: "Verification History", to: "/history", icon: History },
   privacy: { label: "Privacy Settings", to: "/privacy", icon: Lock },
+  flag: { label: "Submit Flag", to: "/flag", icon: Flag },
+  alerts: { label: "Regional Alerts", to: "/alerts", icon: BellRing },
 } satisfies Record<string, NavItem>;
 
 export const NAV_BY_ROLE: Record<RoleId, NavItem[]> = {
