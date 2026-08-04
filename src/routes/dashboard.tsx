@@ -1,0 +1,208 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import {
+  ShieldCheck,
+  ShieldAlert,
+  PackageCheck,
+  Truck,
+  Boxes,
+  Users,
+  ScanLine,
+  TrendingUp,
+  type LucideIcon,
+} from "lucide-react";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { AppShell } from "@/components/app-shell";
+import { StatusBadge, toneForState } from "@/components/status-badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useRole } from "@/lib/use-role";
+import {
+  REPORTS,
+  SCANS,
+  SCAN_TREND,
+  VERDICT_META,
+  type RoleId,
+} from "@/lib/medauth";
+
+export const Route = createFileRoute("/dashboard")({
+  head: () => ({
+    meta: [
+      { title: "Dashboard — MedAuth | WISSEN Group" },
+      {
+        name: "description",
+        content:
+          "Role-based MedAuth dashboard showing verification volume, counterfeit alerts and supply-chain status at a glance.",
+      },
+      { property: "og:title", content: "Dashboard — MedAuth" },
+      {
+        property: "og:description",
+        content: "Verification volume, counterfeit alerts and supply-chain status at a glance.",
+      },
+    ],
+  }),
+  component: DashboardPage,
+});
+
+type Stat = { label: string; value: string; hint: string; icon: LucideIcon };
+
+const STATS: Record<RoleId, Stat[]> = {
+  manufacturer: [
+    { label: "Batches released", value: "128", hint: "+6 this month", icon: PackageCheck },
+    { label: "Serials minted", value: "1.24M", hint: "Ledger writes confirmed", icon: ShieldCheck },
+    { label: "Open recalls", value: "1", hint: "MET-2309-C", icon: ShieldAlert },
+    { label: "Scans on our packs", value: "9,412", hint: "Last 30 days", icon: ScanLine },
+  ],
+  distributor: [
+    { label: "Active shipments", value: "14", hint: "2 held for review", icon: Truck },
+    { label: "Units in transit", value: "38,400", hint: "Across 9 routes", icon: Boxes },
+    { label: "Receipt verifications", value: "1,806", hint: "100% ledger-matched", icon: ShieldCheck },
+    { label: "Exceptions", value: "3", hint: "Awaiting resolution", icon: ShieldAlert },
+  ],
+  pharmacy: [
+    { label: "Packs verified today", value: "86", hint: "3 flagged", icon: ScanLine },
+    { label: "Stock on hand", value: "805", hint: "4 product lines", icon: Boxes },
+    { label: "Quarantined items", value: "125", hint: "Recalled or expired", icon: ShieldAlert },
+    { label: "Clean dispense rate", value: "96.5%", hint: "Rolling 30 days", icon: ShieldCheck },
+  ],
+  consumer: [
+    { label: "My scans", value: "12", hint: "Since joining", icon: ScanLine },
+    { label: "Authentic", value: "10", hint: "Safe to use", icon: ShieldCheck },
+    { label: "Flagged", value: "2", hint: "Reported to regulator", icon: ShieldAlert },
+    { label: "Reports resolved", value: "1", hint: "Case CR-4430", icon: TrendingUp },
+  ],
+  regulator: [
+    { label: "Open cases", value: "9", hint: "2 critical", icon: ShieldAlert },
+    { label: "Counterfeit rate", value: "0.61%", hint: "-0.08 vs last month", icon: TrendingUp },
+    { label: "Active recalls", value: "3", hint: "Nationwide", icon: PackageCheck },
+    { label: "Verified scans", value: "3.1M", hint: "All participants", icon: ShieldCheck },
+  ],
+  admin: [
+    { label: "Active users", value: "482", hint: "6 pending approval", icon: Users },
+    { label: "Connected orgs", value: "37", hint: "Across 4 tiers", icon: PackageCheck },
+    { label: "Ledger uptime", value: "99.98%", hint: "Last 90 days", icon: ShieldCheck },
+    { label: "Failed scans", value: "42", hint: "Device or network", icon: ShieldAlert },
+  ],
+};
+
+function DashboardPage() {
+  const { role, roleId } = useRole();
+
+  return (
+    <AppShell
+      title={`${role.label} dashboard`}
+      subtitle={role.description}
+      actions={
+        <Button asChild>
+          <Link to="/">
+            <ScanLine className="size-4" /> Verify a pack
+          </Link>
+        </Button>
+      }
+    >
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {STATS[roleId].map((s) => (
+          <Card key={s.label} className="rounded-2xl shadow-card">
+            <CardContent className="pt-6">
+              <div className="flex items-start justify-between">
+                <p className="text-sm font-medium text-muted-foreground">{s.label}</p>
+                <span className="flex size-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                  <s.icon className="size-4" />
+                </span>
+              </div>
+              <p className="mt-3 text-3xl font-semibold tracking-tight text-foreground">
+                {s.value}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">{s.hint}</p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+        <Card className="rounded-2xl shadow-card">
+          <CardHeader>
+            <CardTitle className="text-base">Verification volume</CardTitle>
+          </CardHeader>
+          <CardContent className="h-72">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={SCAN_TREND} margin={{ left: -18, right: 8, top: 8 }}>
+                <defs>
+                  <linearGradient id="authFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="var(--color-primary)" stopOpacity={0.35} />
+                    <stop offset="100%" stopColor="var(--color-primary)" stopOpacity={0.02} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
+                <XAxis dataKey="month" tickLine={false} axisLine={false} fontSize={12} />
+                <YAxis tickLine={false} axisLine={false} fontSize={12} />
+                <Tooltip
+                  contentStyle={{
+                    borderRadius: 12,
+                    border: "1px solid var(--color-border)",
+                    background: "var(--color-card)",
+                    fontSize: 12,
+                  }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="authentic"
+                  stroke="var(--color-primary)"
+                  fill="url(#authFill)"
+                  strokeWidth={2}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="flagged"
+                  stroke="var(--color-destructive)"
+                  fill="var(--color-destructive)"
+                  fillOpacity={0.12}
+                  strokeWidth={2}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-2xl shadow-card">
+          <CardHeader>
+            <CardTitle className="text-base">Latest activity</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {SCANS.slice(0, 4).map((s) => (
+              <div
+                key={s.id}
+                className="flex items-center justify-between gap-3 rounded-xl border border-border p-3"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-foreground">{s.product}</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {s.scannedBy} · {s.timestamp}
+                  </p>
+                </div>
+                <StatusBadge tone={toneForState(s.status)}>
+                  {VERDICT_META[s.status].label}
+                </StatusBadge>
+              </div>
+            ))}
+            <div className="rounded-xl border border-destructive/25 bg-destructive-soft p-3">
+              <p className="text-sm font-semibold text-destructive">
+                {REPORTS.filter((r) => r.state !== "Closed").length} open counterfeit cases
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Most recent: {REPORTS[0].product} in {REPORTS[0].location}
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </AppShell>
+  );
+}
