@@ -25,7 +25,7 @@ export function SupplyTimeline({
 
       <ol className="mt-5 grid gap-5 sm:grid-cols-5 sm:gap-2">
         {steps.map((step, i) => {
-          const Icon = ICONS[i % ICONS.length];
+          const Icon = ICONS[i % ICONS.length] ?? ShieldCheck;
           return (
             <li key={step.stage} className="relative flex gap-3 sm:block sm:text-center">
               {i < steps.length - 1 ? (
