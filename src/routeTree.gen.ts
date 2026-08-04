@@ -22,6 +22,7 @@ import { Route as IncidentsRouteImport } from './routes/incidents'
 import { Route as InventoryRouteImport } from './routes/inventory'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as OversightRouteImport } from './routes/oversight'
+import { Route as PermissionsRouteImport } from './routes/permissions'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProReportsRouteImport } from './routes/pro-reports'
 import { Route as ProductsRouteImport } from './routes/products'
@@ -98,6 +99,11 @@ const OversightRoute = OversightRouteImport.update({
   path: '/oversight',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PermissionsRoute = PermissionsRouteImport.update({
+  id: '/permissions',
+  path: '/permissions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
@@ -163,6 +169,7 @@ export interface FileRoutesByFullPath {
   '/inventory': typeof InventoryRoute
   '/login': typeof LoginRoute
   '/oversight': typeof OversightRoute
+  '/permissions': typeof PermissionsRoute
   '/privacy': typeof PrivacyRoute
   '/pro-reports': typeof ProReportsRoute
   '/products': typeof ProductsRoute
@@ -188,6 +195,7 @@ export interface FileRoutesByTo {
   '/inventory': typeof InventoryRoute
   '/login': typeof LoginRoute
   '/oversight': typeof OversightRoute
+  '/permissions': typeof PermissionsRoute
   '/privacy': typeof PrivacyRoute
   '/pro-reports': typeof ProReportsRoute
   '/products': typeof ProductsRoute
@@ -214,6 +222,7 @@ export interface FileRoutesById {
   '/inventory': typeof InventoryRoute
   '/login': typeof LoginRoute
   '/oversight': typeof OversightRoute
+  '/permissions': typeof PermissionsRoute
   '/privacy': typeof PrivacyRoute
   '/pro-reports': typeof ProReportsRoute
   '/products': typeof ProductsRoute
@@ -241,6 +250,7 @@ export interface FileRouteTypes {
     | '/inventory'
     | '/login'
     | '/oversight'
+    | '/permissions'
     | '/privacy'
     | '/pro-reports'
     | '/products'
@@ -266,6 +276,7 @@ export interface FileRouteTypes {
     | '/inventory'
     | '/login'
     | '/oversight'
+    | '/permissions'
     | '/privacy'
     | '/pro-reports'
     | '/products'
@@ -291,6 +302,7 @@ export interface FileRouteTypes {
     | '/inventory'
     | '/login'
     | '/oversight'
+    | '/permissions'
     | '/privacy'
     | '/pro-reports'
     | '/products'
@@ -317,6 +329,7 @@ export interface RootRouteChildren {
   InventoryRoute: typeof InventoryRoute
   LoginRoute: typeof LoginRoute
   OversightRoute: typeof OversightRoute
+  PermissionsRoute: typeof PermissionsRoute
   PrivacyRoute: typeof PrivacyRoute
   ProReportsRoute: typeof ProReportsRoute
   ProductsRoute: typeof ProductsRoute
@@ -422,6 +435,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OversightRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/permissions': {
+      id: '/permissions'
+      path: '/permissions'
+      fullPath: '/permissions'
+      preLoaderRoute: typeof PermissionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
@@ -509,6 +529,7 @@ const rootRouteChildren: RootRouteChildren = {
   InventoryRoute: InventoryRoute,
   LoginRoute: LoginRoute,
   OversightRoute: OversightRoute,
+  PermissionsRoute: PermissionsRoute,
   PrivacyRoute: PrivacyRoute,
   ProReportsRoute: ProReportsRoute,
   ProductsRoute: ProductsRoute,
