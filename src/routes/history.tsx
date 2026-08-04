@@ -46,7 +46,7 @@ const FILTERS = ["All", "Authentic", "Counterfeit", "Unverifiable"] as const;
 
 function HistoryPage() {
   const { roleId } = useRole();
-  const pharmacist = roleId === "pharmacy";
+  const pharmacist = roleId === "pharmacy" || roleId === "hcp";
   const source: Array<ConsumerScan | PharmacyScan> = pharmacist
     ? PHARMACY_SCANS
     : CONSUMER_SCANS;

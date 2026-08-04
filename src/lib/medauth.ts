@@ -10,6 +10,8 @@ import {
   Lock,
   Flag,
   BellRing,
+  Undo2,
+  FileText,
   type LucideIcon,
 } from "lucide-react";
 
@@ -17,6 +19,7 @@ export type RoleId =
   | "manufacturer"
   | "distributor"
   | "pharmacy"
+  | "hcp"
   | "consumer"
   | "regulator"
   | "admin";
@@ -46,6 +49,12 @@ export const ROLES: Role[] = [
     label: "Pharmacy",
     org: "Greenfield Pharmacy",
     description: "Receives stock and dispenses authenticated medication.",
+  },
+  {
+    id: "hcp",
+    label: "Healthcare Professional",
+    org: "Northside Hospital",
+    description: "Verifies medication at the point of care and reviews recalls.",
   },
   {
     id: "consumer",
@@ -83,12 +92,15 @@ const ITEM = {
   privacy: { label: "Privacy Settings", to: "/privacy", icon: Lock },
   flag: { label: "Submit Flag", to: "/flag", icon: Flag },
   alerts: { label: "Regional Alerts", to: "/alerts", icon: BellRing },
+  recalls: { label: "Batch Recall Alerts", to: "/recalls", icon: Undo2 },
+  proReports: { label: "Professional Reports", to: "/pro-reports", icon: FileText },
 } satisfies Record<string, NavItem>;
 
 export const NAV_BY_ROLE: Record<RoleId, NavItem[]> = {
   manufacturer: [ITEM.dashboard, ITEM.batches, ITEM.shipments, ITEM.reports, ITEM.scans],
   distributor: [ITEM.dashboard, ITEM.shipments, ITEM.inventory, ITEM.scans],
   pharmacy: [ITEM.dashboard, ITEM.scanVerify, ITEM.flag, ITEM.alerts, ITEM.history, ITEM.inventory],
+  hcp: [ITEM.dashboard, ITEM.scanVerify, ITEM.recalls, ITEM.proReports, ITEM.flag, ITEM.history],
   consumer: [ITEM.dashboard, ITEM.scanVerify, ITEM.history, ITEM.privacy],
   regulator: [ITEM.dashboard, ITEM.reports, ITEM.batches, ITEM.scans],
   admin: [ITEM.dashboard, ITEM.users, ITEM.batches, ITEM.reports, ITEM.scans],
@@ -375,4 +387,51 @@ export const PHARMACY_SCANS: PharmacyScan[] = [
   { id: "PS-7733", date: "2026-08-03 11:05", product: "Ibuprofen 400 mg", batch: "IBU-2402-D", barcode: "8903334445556", manufacturer: "WISSEN Pharma Works", expiry: "2028-01-31", supplier: "WISSEN Logistics", status: "authentic" },
   { id: "PS-7729", date: "2026-08-02 15:41", product: "Vitamin D3 1000 IU", batch: "VD3-2404-P", barcode: "8907777333222", manufacturer: "Not enrolled", expiry: "—", supplier: "Riverbend Wholesale", status: "unverifiable" },
   { id: "PS-7725", date: "2026-08-02 09:18", product: "Paracetamol 1 g", batch: "PCM-2205-B", barcode: "8901111222333", manufacturer: "WISSEN Pharma Works", expiry: "2026-05-10", supplier: "WISSEN Logistics", status: "expired" },
+];
+
+/* ---------- Healthcare Professional ---------- */
+
+export const HCP = {
+  name: "Dr Aisha Rahman",
+  specialty: "Cardiology",
+  facility: "Northside Hospital",
+  ward: "Ward 4B — Cardiac Care",
+  verifiedToday: 34,
+  openRecalls: 3,
+  patientsChecked: 21,
+};
+
+export type PatientCheck = {
+  id: string;
+  patient: string;
+  caseRef: string;
+  medication: string;
+  batch: string;
+  status: VerdictStatus;
+  checkedAt: string;
+};
+
+export const PATIENT_CHECKS: PatientCheck[] = [
+  { id: "PC-5521", patient: "J. Whitfield", caseRef: "CASE-4471", medication: "Atorvastatin 20 mg", batch: "ATV-2312-K", status: "counterfeit", checkedAt: "2026-08-04 08:55" },
+  { id: "PC-5518", patient: "M. Okafor", caseRef: "CASE-4468", medication: "Amoxicillin 500 mg", batch: "AMX-2401-A", status: "authentic", checkedAt: "2026-08-04 08:20" },
+  { id: "PC-5514", patient: "S. Novak", caseRef: "CASE-4460", medication: "Metformin 850 mg", batch: "MET-2309-C", status: "recalled", checkedAt: "2026-08-03 17:02" },
+  { id: "PC-5509", patient: "R. Chandra", caseRef: "CASE-4455", medication: "Ibuprofen 400 mg", batch: "IBU-2402-D", status: "authentic", checkedAt: "2026-08-03 12:41" },
+  { id: "PC-5503", patient: "T. Bianchi", caseRef: "CASE-4449", medication: "Vitamin D3 1000 IU", batch: "VD3-2404-P", status: "unverifiable", checkedAt: "2026-08-02 15:12" },
+];
+
+export type RecallAlert = {
+  id: string;
+  medication: string;
+  manufacturer: string;
+  reason: string;
+  date: string;
+  regions: string;
+  specialty: string;
+};
+
+export const RECALL_ALERTS: RecallAlert[] = [
+  { id: "RC-2201", medication: "Metformin 850 mg (MET-2309-C)", manufacturer: "WISSEN Pharma Works", reason: "Packaging integrity failure — seals compromised in transit.", date: "2026-01-30", regions: "QLD, NSW, VIC", specialty: "Endocrinology" },
+  { id: "RC-2198", medication: "Atorvastatin 20 mg (ATV-2312-K)", manufacturer: "Unregistered source", reason: "Cloned serials detected; counterfeit product in circulation.", date: "2026-08-02", regions: "Greater Brisbane, QLD", specialty: "Cardiology" },
+  { id: "RC-2190", medication: "Azithromycin 250 mg (AZI-2403-F)", manufacturer: "WISSEN Pharma Works", reason: "Out-of-specification dissolution result in stability testing.", date: "2026-07-19", regions: "QLD", specialty: "Infectious Disease" },
+  { id: "RC-2184", medication: "Paracetamol 1 g (PCM-2205-B)", manufacturer: "WISSEN Pharma Works", reason: "Mislabelled expiry date on secondary carton.", date: "2026-06-28", regions: "National", specialty: "General Medicine" },
 ];

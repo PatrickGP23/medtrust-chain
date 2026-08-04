@@ -59,8 +59,11 @@ function nowStamp() {
 
 function VerifyScreen() {
   const { roleId } = useRole();
-  const pharmacist = roleId === "pharmacy";
+  const hcp = roleId === "hcp";
+  const pharmacist = roleId === "pharmacy" || hcp;
   const [code, setCode] = useState("");
+  const [caseRef, setCaseRef] = useState("");
+  const [clinicalNotes, setClinicalNotes] = useState("");
   const [result, setResult] = useState<Result | null>(null);
   const [busy, setBusy] = useState(false);
   const [offline, setOffline] = useState(false);
@@ -160,6 +163,26 @@ function VerifyScreen() {
               </div>
             </div>
 
+
+            {hcp ? (
+              <div className="space-y-1.5 rounded-xl border border-border p-4">
+                <Label htmlFor="case-ref" className="text-sm font-medium">
+                  Patient case reference <span className="text-muted-foreground">(optional)</span>
+                </Label>
+                <p className="text-xs text-muted-foreground">
+                  Links this verification to a patient record for auditing.
+                </p>
+                <Input
+                  id="case-ref"
+                  value={caseRef}
+                  maxLength={40}
+                  onChange={(e) => setCaseRef(e.target.value)}
+                  placeholder="e.g. CASE-4471"
+                  className="mt-2 font-mono"
+                />
+              </div>
+            ) : null}
+
             <div className="flex items-center justify-between rounded-xl border border-border p-4">
               <div>
                 <Label htmlFor="save-history" className="text-sm font-medium">
@@ -173,14 +196,36 @@ function VerifyScreen() {
             </div>
 
             {result ? (
-              <ResultCard
-                pharmacist={pharmacist}
-                result={result}
-                flagged={flagged}
-                onFlag={() => setFlagged(true)}
-                showChain={showChain}
-                onToggleChain={() => setShowChain((v) => !v)}
-              />
+              <>
+                <ResultCard
+                  pharmacist={pharmacist}
+                  result={result}
+                  flagged={flagged}
+                  onFlag={() => setFlagged(true)}
+                  showChain={showChain}
+                  onToggleChain={() => setShowChain((v) => !v)}
+                />
+                {hcp ? (
+                  <div className="space-y-2 rounded-xl border border-border p-4">
+                    <Label htmlFor="clinical-notes" className="text-sm font-medium">
+                      Add notes for patient record
+                    </Label>
+                    <Textarea
+                      id="clinical-notes"
+                      rows={3}
+                      maxLength={600}
+                      value={clinicalNotes}
+                      onChange={(e) => setClinicalNotes(e.target.value)}
+                      placeholder="Clinical observations, administration decision, follow-up…"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      {caseRef
+                        ? `Will be attached to ${caseRef}.`
+                        : "Add a patient case reference above to attach these notes."}
+                    </p>
+                  </div>
+                ) : null}
+              </>
             ) : null}
           </CardContent>
         </Card>
