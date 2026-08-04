@@ -49,10 +49,10 @@ export function SupplyTimeline({
                 <Icon className="size-4" aria-hidden="true" />
               </span>
 
-              <div className="min-w-0 sm:mt-2">
+              <div className="min-w-0 break-words sm:mt-2 sm:px-1">
                 <p
                   className={cn(
-                    "text-sm font-semibold",
+                    "text-sm font-semibold leading-tight",
                     step.done ? "text-primary" : "text-muted-foreground",
                   )}
                 >

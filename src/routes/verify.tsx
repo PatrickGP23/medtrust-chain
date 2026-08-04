@@ -30,6 +30,7 @@ import {
   lookupPack,
   MANUFACTURER_ADDRESSES,
   PACKS,
+  SUPPLY_EVENTS,
   VERDICT_META,
   type PackRecord,
 } from "@/lib/medauth";
@@ -351,7 +352,7 @@ function ResultCard({
         </dl>
 
         {result.kind === "found" ? (
-          <SupplyTimeline className="mt-6" steps={timelineSteps(result.pack)} />
+          <SupplyTimeline className="mt-6" steps={timelineSteps(result.pack, result.at)} />
         ) : null}
 
         {pharmacist && result.kind === "found" ? (
@@ -422,22 +423,49 @@ function ResultCard({
   );
 }
 
-const TIMELINE_STAGES = ["Manufactured", "Warehouse", "Distributor", "Pharmacy", "Verified"];
-const STAGE_MATCH = ["manufact", "warehouse", "distribut", "pharmac", "verif"];
+const TIMELINE_STAGES: { label: string; ledger: string }[] = [
+  { label: "Manufactured", ledger: "Manufacture" },
+  { label: "Warehouse", ledger: "Warehouse" },
+  { label: "Distributor", ledger: "Distribution" },
+  { label: "Pharmacy", ledger: "Pharmacy" },
+];
 
-function timelineSteps(pack: PackRecord): TimelineStep[] {
-  return TIMELINE_STAGES.map((stage, i) => {
-    const key = STAGE_MATCH[i] ?? "";
-    const event = pack.chain.find((e) => e.stage.toLowerCase().includes(key));
-    const fallback = i === 4 ? pack.chain[pack.chain.length - 1] : undefined;
-    const source = event ?? (pack.status === "authentic" ? fallback : undefined);
-    return {
-      stage,
-      date: source ? source.timestamp : "Awaiting event",
-      location: source ? source.actor : "—",
-      done: Boolean(source),
-    };
+function timelineSteps(pack: PackRecord, verifiedAt: string): TimelineStep[] {
+  const events = SUPPLY_EVENTS[pack.batch] ?? [];
+
+  const steps: TimelineStep[] = TIMELINE_STAGES.map(({ label, ledger }) => {
+    const event = events.find((e) => e.stage === ledger);
+    if (event) {
+      return { stage: label, date: event.timestamp, location: event.location, done: true };
+    }
+    if (ledger === "Manufacture") {
+      return {
+        stage: label,
+        date: pack.manufactured,
+        location: pack.manufacturer,
+        done: pack.status !== "counterfeit",
+      };
+    }
+    const fallback = pack.chain.find((c) =>
+      ledger === "Distribution"
+        ? c.stage === "Shipped"
+        : ledger === "Pharmacy"
+          ? c.stage === "Received" || c.stage === "Dispensed"
+          : false,
+    );
+    return fallback
+      ? { stage: label, date: fallback.timestamp, location: fallback.actor, done: true }
+      : { stage: label, date: "Awaiting event", location: "—", done: false };
   });
+
+  steps.push({
+    stage: "Verified",
+    date: verifiedAt,
+    location: "MedAuth ledger check",
+    done: true,
+  });
+
+  return steps;
 }
 
 function PharmacistPanel({ pack }: { pack: PackRecord }) {
