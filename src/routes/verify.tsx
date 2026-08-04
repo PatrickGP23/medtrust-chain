@@ -59,8 +59,11 @@ function nowStamp() {
 
 function VerifyScreen() {
   const { roleId } = useRole();
-  const pharmacist = roleId === "pharmacy";
+  const hcp = roleId === "hcp";
+  const pharmacist = roleId === "pharmacy" || hcp;
   const [code, setCode] = useState("");
+  const [caseRef, setCaseRef] = useState("");
+  const [clinicalNotes, setClinicalNotes] = useState("");
   const [result, setResult] = useState<Result | null>(null);
   const [busy, setBusy] = useState(false);
   const [offline, setOffline] = useState(false);

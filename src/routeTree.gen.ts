@@ -18,6 +18,8 @@ import { Route as HistoryRouteImport } from './routes/history'
 import { Route as InventoryRouteImport } from './routes/inventory'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ProReportsRouteImport } from './routes/pro-reports'
+import { Route as RecallsRouteImport } from './routes/recalls'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as ScansRouteImport } from './routes/scans'
 import { Route as ShipmentsRouteImport } from './routes/shipments'
@@ -69,6 +71,16 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProReportsRoute = ProReportsRouteImport.update({
+  id: '/pro-reports',
+  path: '/pro-reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecallsRoute = RecallsRouteImport.update({
+  id: '/recalls',
+  path: '/recalls',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReportsRoute = ReportsRouteImport.update({
   id: '/reports',
   path: '/reports',
@@ -105,6 +117,8 @@ export interface FileRoutesByFullPath {
   '/inventory': typeof InventoryRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
+  '/pro-reports': typeof ProReportsRoute
+  '/recalls': typeof RecallsRoute
   '/reports': typeof ReportsRoute
   '/scans': typeof ScansRoute
   '/shipments': typeof ShipmentsRoute
@@ -121,6 +135,8 @@ export interface FileRoutesByTo {
   '/inventory': typeof InventoryRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
+  '/pro-reports': typeof ProReportsRoute
+  '/recalls': typeof RecallsRoute
   '/reports': typeof ReportsRoute
   '/scans': typeof ScansRoute
   '/shipments': typeof ShipmentsRoute
@@ -138,6 +154,8 @@ export interface FileRoutesById {
   '/inventory': typeof InventoryRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
+  '/pro-reports': typeof ProReportsRoute
+  '/recalls': typeof RecallsRoute
   '/reports': typeof ReportsRoute
   '/scans': typeof ScansRoute
   '/shipments': typeof ShipmentsRoute
@@ -156,6 +174,8 @@ export interface FileRouteTypes {
     | '/inventory'
     | '/login'
     | '/privacy'
+    | '/pro-reports'
+    | '/recalls'
     | '/reports'
     | '/scans'
     | '/shipments'
@@ -172,6 +192,8 @@ export interface FileRouteTypes {
     | '/inventory'
     | '/login'
     | '/privacy'
+    | '/pro-reports'
+    | '/recalls'
     | '/reports'
     | '/scans'
     | '/shipments'
@@ -188,6 +210,8 @@ export interface FileRouteTypes {
     | '/inventory'
     | '/login'
     | '/privacy'
+    | '/pro-reports'
+    | '/recalls'
     | '/reports'
     | '/scans'
     | '/shipments'
@@ -205,6 +229,8 @@ export interface RootRouteChildren {
   InventoryRoute: typeof InventoryRoute
   LoginRoute: typeof LoginRoute
   PrivacyRoute: typeof PrivacyRoute
+  ProReportsRoute: typeof ProReportsRoute
+  RecallsRoute: typeof RecallsRoute
   ReportsRoute: typeof ReportsRoute
   ScansRoute: typeof ScansRoute
   ShipmentsRoute: typeof ShipmentsRoute
@@ -277,6 +303,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pro-reports': {
+      id: '/pro-reports'
+      path: '/pro-reports'
+      fullPath: '/pro-reports'
+      preLoaderRoute: typeof ProReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recalls': {
+      id: '/recalls'
+      path: '/recalls'
+      fullPath: '/recalls'
+      preLoaderRoute: typeof RecallsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reports': {
       id: '/reports'
       path: '/reports'
@@ -325,6 +365,8 @@ const rootRouteChildren: RootRouteChildren = {
   InventoryRoute: InventoryRoute,
   LoginRoute: LoginRoute,
   PrivacyRoute: PrivacyRoute,
+  ProReportsRoute: ProReportsRoute,
+  RecallsRoute: RecallsRoute,
   ReportsRoute: ReportsRoute,
   ScansRoute: ScansRoute,
   ShipmentsRoute: ShipmentsRoute,
