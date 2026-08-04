@@ -10,15 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AlertManagementRouteImport } from './routes/alert-management'
 import { Route as AlertsRouteImport } from './routes/alerts'
 import { Route as BatchAlertsRouteImport } from './routes/batch-alerts'
 import { Route as BatchesRouteImport } from './routes/batches'
+import { Route as ComplianceRouteImport } from './routes/compliance'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as FlagRouteImport } from './routes/flag'
 import { Route as HistoryRouteImport } from './routes/history'
 import { Route as IncidentsRouteImport } from './routes/incidents'
 import { Route as InventoryRouteImport } from './routes/inventory'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as OversightRouteImport } from './routes/oversight'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProReportsRouteImport } from './routes/pro-reports'
 import { Route as ProductsRouteImport } from './routes/products'
@@ -35,6 +38,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AlertManagementRoute = AlertManagementRouteImport.update({
+  id: '/alert-management',
+  path: '/alert-management',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AlertsRoute = AlertsRouteImport.update({
   id: '/alerts',
   path: '/alerts',
@@ -48,6 +56,11 @@ const BatchAlertsRoute = BatchAlertsRouteImport.update({
 const BatchesRoute = BatchesRouteImport.update({
   id: '/batches',
   path: '/batches',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ComplianceRoute = ComplianceRouteImport.update({
+  id: '/compliance',
+  path: '/compliance',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -78,6 +91,11 @@ const InventoryRoute = InventoryRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OversightRoute = OversightRouteImport.update({
+  id: '/oversight',
+  path: '/oversight',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -133,15 +151,18 @@ const VerifyRoute = VerifyRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/alert-management': typeof AlertManagementRoute
   '/alerts': typeof AlertsRoute
   '/batch-alerts': typeof BatchAlertsRoute
   '/batches': typeof BatchesRoute
+  '/compliance': typeof ComplianceRoute
   '/dashboard': typeof DashboardRoute
   '/flag': typeof FlagRoute
   '/history': typeof HistoryRoute
   '/incidents': typeof IncidentsRoute
   '/inventory': typeof InventoryRoute
   '/login': typeof LoginRoute
+  '/oversight': typeof OversightRoute
   '/privacy': typeof PrivacyRoute
   '/pro-reports': typeof ProReportsRoute
   '/products': typeof ProductsRoute
@@ -155,15 +176,18 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/alert-management': typeof AlertManagementRoute
   '/alerts': typeof AlertsRoute
   '/batch-alerts': typeof BatchAlertsRoute
   '/batches': typeof BatchesRoute
+  '/compliance': typeof ComplianceRoute
   '/dashboard': typeof DashboardRoute
   '/flag': typeof FlagRoute
   '/history': typeof HistoryRoute
   '/incidents': typeof IncidentsRoute
   '/inventory': typeof InventoryRoute
   '/login': typeof LoginRoute
+  '/oversight': typeof OversightRoute
   '/privacy': typeof PrivacyRoute
   '/pro-reports': typeof ProReportsRoute
   '/products': typeof ProductsRoute
@@ -178,15 +202,18 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/alert-management': typeof AlertManagementRoute
   '/alerts': typeof AlertsRoute
   '/batch-alerts': typeof BatchAlertsRoute
   '/batches': typeof BatchesRoute
+  '/compliance': typeof ComplianceRoute
   '/dashboard': typeof DashboardRoute
   '/flag': typeof FlagRoute
   '/history': typeof HistoryRoute
   '/incidents': typeof IncidentsRoute
   '/inventory': typeof InventoryRoute
   '/login': typeof LoginRoute
+  '/oversight': typeof OversightRoute
   '/privacy': typeof PrivacyRoute
   '/pro-reports': typeof ProReportsRoute
   '/products': typeof ProductsRoute
@@ -202,15 +229,18 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/alert-management'
     | '/alerts'
     | '/batch-alerts'
     | '/batches'
+    | '/compliance'
     | '/dashboard'
     | '/flag'
     | '/history'
     | '/incidents'
     | '/inventory'
     | '/login'
+    | '/oversight'
     | '/privacy'
     | '/pro-reports'
     | '/products'
@@ -224,15 +254,18 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/alert-management'
     | '/alerts'
     | '/batch-alerts'
     | '/batches'
+    | '/compliance'
     | '/dashboard'
     | '/flag'
     | '/history'
     | '/incidents'
     | '/inventory'
     | '/login'
+    | '/oversight'
     | '/privacy'
     | '/pro-reports'
     | '/products'
@@ -246,15 +279,18 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/alert-management'
     | '/alerts'
     | '/batch-alerts'
     | '/batches'
+    | '/compliance'
     | '/dashboard'
     | '/flag'
     | '/history'
     | '/incidents'
     | '/inventory'
     | '/login'
+    | '/oversight'
     | '/privacy'
     | '/pro-reports'
     | '/products'
@@ -269,15 +305,18 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AlertManagementRoute: typeof AlertManagementRoute
   AlertsRoute: typeof AlertsRoute
   BatchAlertsRoute: typeof BatchAlertsRoute
   BatchesRoute: typeof BatchesRoute
+  ComplianceRoute: typeof ComplianceRoute
   DashboardRoute: typeof DashboardRoute
   FlagRoute: typeof FlagRoute
   HistoryRoute: typeof HistoryRoute
   IncidentsRoute: typeof IncidentsRoute
   InventoryRoute: typeof InventoryRoute
   LoginRoute: typeof LoginRoute
+  OversightRoute: typeof OversightRoute
   PrivacyRoute: typeof PrivacyRoute
   ProReportsRoute: typeof ProReportsRoute
   ProductsRoute: typeof ProductsRoute
@@ -299,6 +338,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/alert-management': {
+      id: '/alert-management'
+      path: '/alert-management'
+      fullPath: '/alert-management'
+      preLoaderRoute: typeof AlertManagementRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/alerts': {
       id: '/alerts'
       path: '/alerts'
@@ -318,6 +364,13 @@ declare module '@tanstack/react-router' {
       path: '/batches'
       fullPath: '/batches'
       preLoaderRoute: typeof BatchesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compliance': {
+      id: '/compliance'
+      path: '/compliance'
+      fullPath: '/compliance'
+      preLoaderRoute: typeof ComplianceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -360,6 +413,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/oversight': {
+      id: '/oversight'
+      path: '/oversight'
+      fullPath: '/oversight'
+      preLoaderRoute: typeof OversightRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -437,15 +497,18 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AlertManagementRoute: AlertManagementRoute,
   AlertsRoute: AlertsRoute,
   BatchAlertsRoute: BatchAlertsRoute,
   BatchesRoute: BatchesRoute,
+  ComplianceRoute: ComplianceRoute,
   DashboardRoute: DashboardRoute,
   FlagRoute: FlagRoute,
   HistoryRoute: HistoryRoute,
   IncidentsRoute: IncidentsRoute,
   InventoryRoute: InventoryRoute,
   LoginRoute: LoginRoute,
+  OversightRoute: OversightRoute,
   PrivacyRoute: PrivacyRoute,
   ProReportsRoute: ProReportsRoute,
   ProductsRoute: ProductsRoute,

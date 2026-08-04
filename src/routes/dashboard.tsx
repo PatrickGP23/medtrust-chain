@@ -470,6 +470,89 @@ function PharmaDashboard() {
   );
 }
 
+function RegulatorDashboard() {
+  const stats = [
+    { label: "Total flags this month", value: REGULATOR.flagsThisMonth, hint: "Across all roles", icon: Flag },
+    { label: "Open investigations", value: REGULATOR.openInvestigations, hint: "2 escalated", icon: ShieldAlert },
+    { label: "Alerts issued", value: REGULATOR.alertsIssued, hint: "3 active regions", icon: BellRing },
+    { label: "Reports generated", value: REGULATOR.reportsGenerated, hint: "This month", icon: History },
+  ];
+  const priority = INCIDENTS.filter((i) => i.severity === "High");
+
+  return (
+    <AppShell
+      title={`Welcome, ${REGULATOR.name}`}
+      subtitle={`${REGULATOR.agency} · ${REGULATOR.title}`}
+    >
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {stats.map((s) => (
+          <Card key={s.label} className="rounded-2xl shadow-card">
+            <CardContent className="pt-6">
+              <div className="flex items-start justify-between">
+                <p className="text-sm font-medium text-muted-foreground">{s.label}</p>
+                <span className="flex size-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                  <s.icon className="size-4" />
+                </span>
+              </div>
+              <p className="mt-3 text-3xl font-semibold tracking-tight text-foreground">{s.value}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{s.hint}</p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Button asChild>
+          <Link to="/incidents">
+            <Flag className="size-4" /> View all flags
+          </Link>
+        </Button>
+        <Button asChild variant="secondary">
+          <Link to="/compliance">
+            <History className="size-4" /> Generate report
+          </Link>
+        </Button>
+        <Button asChild variant="secondary">
+          <Link to="/alert-management">
+            <BellRing className="size-4" /> Issue alert
+          </Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link to="/oversight">
+            <Users className="size-4" /> Manage users
+          </Link>
+        </Button>
+      </div>
+
+      <Card className="mt-6 rounded-2xl border-destructive/20 shadow-card">
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <ShieldAlert className="size-4 text-destructive" /> Priority alerts
+          </CardTitle>
+          <Button asChild variant="ghost" size="sm">
+            <Link to="/incidents">Open incident queue</Link>
+          </Button>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {priority.map((i) => (
+            <div key={i.id} className="rounded-xl border border-border p-3">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <p className="text-sm font-medium text-foreground">
+                  {i.medication} · {i.batch}
+                </p>
+                <StatusBadge tone={toneForState(i.status)}>{i.status}</StatusBadge>
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {i.id} · {i.flaggedByRole} · {i.location} · {i.date}
+              </p>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+    </AppShell>
+  );
+}
+
 function DashboardPage() {
   const { role, roleId } = useRole();
 
@@ -477,6 +560,9 @@ function DashboardPage() {
   if (roleId === "pharmacy") return <PharmacistDashboard />;
   if (roleId === "hcp") return <HcpDashboard />;
   if (roleId === "manufacturer") return <PharmaDashboard />;
+  if (roleId === "regulator") return <RegulatorDashboard />;
+
+
 
 
   return (
