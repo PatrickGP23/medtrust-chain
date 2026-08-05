@@ -106,7 +106,7 @@ function DemoRoleSwitcher({
   const role = ROLES.find((r) => r.id === roleId)!;
   return (
     <div className="flex w-full max-w-[375px] items-center justify-between gap-2">
-      <span className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+      <span className="text-[11px] font-semibold uppercase tracking-widest text-primary-foreground/70">
         Demo mode
       </span>
       <DropdownMenu>
@@ -242,7 +242,7 @@ function BottomNav({
   return (
     <nav
       aria-label="Main navigation"
-      className="flex shrink-0 items-stretch justify-around gap-0.5 border-t border-border bg-card px-1 pb-2 pt-1"
+      className="flex shrink-0 items-stretch justify-around gap-0.5 border-t border-border bg-card px-1 pb-4 pt-1"
     >
       {primary.map((item) => {
         const active = pathname === item.to;
