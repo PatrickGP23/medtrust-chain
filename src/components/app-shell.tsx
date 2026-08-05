@@ -44,7 +44,7 @@ export function AppShell({
   const items = NAV_BY_ROLE[roleId];
 
   return (
-    <div className="min-h-screen w-full bg-muted">
+    <div className="stage-bg min-h-screen w-full">
       <div className="mx-auto flex min-h-screen w-full max-w-[420px] flex-col items-center gap-3 px-3 py-4 sm:py-6">
         <DemoRoleSwitcher roleId={roleId} onChangeRole={changeRole} />
 
@@ -74,7 +74,7 @@ export function AppShell({
           </div>
         </PhoneFrame>
 
-        <p className="pb-2 text-center text-xs text-muted-foreground">
+        <p className="pb-2 text-center text-xs text-primary-foreground/60">
           MedAuth mobile prototype — WISSEN Group
         </p>
       </div>
@@ -84,10 +84,13 @@ export function AppShell({
 
 function PhoneFrame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="w-full max-w-[375px] shrink-0 rounded-[2.75rem] border border-border bg-foreground/90 p-2.5 shadow-card">
-      <div className="relative h-[720px] max-h-[78vh] min-h-[560px] overflow-hidden rounded-[2.25rem] bg-background">
-        <div className="pointer-events-none absolute left-1/2 top-2 z-40 h-5 w-24 -translate-x-1/2 rounded-full bg-foreground/90" />
+    <div className="w-full max-w-[375px] shrink-0 rounded-[40px] border-[3px] border-device-bezel bg-device-bezel p-2 shadow-device">
+      <div className="relative h-[720px] max-h-[78vh] min-h-[560px] overflow-hidden rounded-[34px] bg-background">
+        {/* Dynamic island */}
+        <div className="pointer-events-none absolute left-1/2 top-2 z-40 h-7 w-[92px] -translate-x-1/2 rounded-full bg-device-bezel" />
         {children}
+        {/* Home indicator */}
+        <div className="pointer-events-none absolute bottom-1.5 left-1/2 z-40 h-1 w-32 -translate-x-1/2 rounded-full bg-foreground/35" />
       </div>
     </div>
   );
@@ -103,7 +106,7 @@ function DemoRoleSwitcher({
   const role = ROLES.find((r) => r.id === roleId)!;
   return (
     <div className="flex w-full max-w-[375px] items-center justify-between gap-2">
-      <span className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+      <span className="text-[11px] font-semibold uppercase tracking-widest text-primary-foreground/70">
         Demo mode
       </span>
       <DropdownMenu>
@@ -239,7 +242,7 @@ function BottomNav({
   return (
     <nav
       aria-label="Main navigation"
-      className="flex shrink-0 items-stretch justify-around gap-0.5 border-t border-border bg-card px-1 pb-2 pt-1"
+      className="flex shrink-0 items-stretch justify-around gap-0.5 border-t border-border bg-card px-1 pb-4 pt-1"
     >
       {primary.map((item) => {
         const active = pathname === item.to;
