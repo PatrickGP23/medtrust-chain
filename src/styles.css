@@ -229,3 +229,7 @@
   --animate-verdict-mark: verdict-mark 0.4s 0.15s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-alert-pulse: alert-pulse 1.8s ease-out infinite;
 }
+
+@utility stage-bg {
+  background: var(--stage-gradient);
+}
