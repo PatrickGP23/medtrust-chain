@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Plus } from "lucide-react";
+import { Boxes, Package, Plus } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
+import { PharmaBatchesPanel } from "@/components/pharma-batches";
 import { StatusBadge, toneForState } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,6 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Table,
@@ -25,28 +27,66 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { toast } from "sonner";
-import { COMPANY, PRODUCTS, type Product } from "@/lib/medauth";
+import { COMPANY, PHARMA_BATCHES, PRODUCTS, type Product } from "@/lib/medauth";
 
 export const Route = createFileRoute("/products")({
   head: () => ({
     meta: [
-      { title: "Product Management — MedAuth" },
+      { title: "Product & Batch Management — MedAuth" },
       {
         name: "description",
         content:
-          "Register and manage pharmaceutical products, categories and active ingredients on the MedAuth ledger.",
+          "Register and manage pharmaceutical products and production batches, with blockchain minting status and flagged batch alerts.",
       },
-      { property: "og:title", content: "Product Management — MedAuth" },
+      { property: "og:title", content: "Product & Batch Management — MedAuth" },
       {
         property: "og:description",
-        content: "Manage registered products, categories and active ingredients.",
+        content: "Manage registered products and production batches on the MedAuth ledger.",
       },
     ],
   }),
   component: ProductsPage,
 });
 
+const CATEGORIES = [
+  "Antibiotic",
+  "Analgesic",
+  "Antidiabetic",
+  "Cardiovascular",
+  "Respiratory",
+  "Vitamin & supplement",
+];
+
+const batchCount = (name: string) => PHARMA_BATCHES.filter((b) => b.product === name).length;
+
 function ProductsPage() {
+  return (
+    <AppShell
+      title="Product & batch management"
+      subtitle={`${COMPANY.name} · registered catalogue and production batches`}
+    >
+      <Tabs defaultValue="products">
+        <TabsList className="w-full">
+          <TabsTrigger value="products" className="flex-1 gap-2">
+            <Package className="size-4" /> Products
+          </TabsTrigger>
+          <TabsTrigger value="batches" className="flex-1 gap-2">
+            <Boxes className="size-4" /> Batches
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="products" className="mt-6">
+          <ProductsPanel />
+        </TabsContent>
+        <TabsContent value="batches" className="mt-6">
+          <PharmaBatchesPanel />
+        </TabsContent>
+      </Tabs>
+    </AppShell>
+  );
+}
+
+function ProductsPanel() {
   const [products, setProducts] = useState<Product[]>(PRODUCTS);
   const [addOpen, setAddOpen] = useState(false);
   const [viewing, setViewing] = useState<Product | null>(null);
@@ -59,8 +99,9 @@ function ProductsPage() {
       name: String(data.get("name") ?? ""),
       category: String(data.get("category") ?? ""),
       ingredient: String(data.get("ingredient") ?? ""),
-      status: "In review",
+      status: "Under review",
       description: String(data.get("description") ?? ""),
+      approvalNo: String(data.get("approvalNo") ?? ""),
     };
     setProducts((p) => [next, ...p]);
     setAddOpen(false);
@@ -70,26 +111,23 @@ function ProductsPage() {
   }
 
   return (
-    <AppShell
-      title="Product management"
-      subtitle={`${COMPANY.name} · registered product catalogue`}
-      actions={
-        <Button onClick={() => setAddOpen(true)}>
-          <Plus className="size-4" /> Add new product
-        </Button>
-      }
-    >
+    <div className="space-y-6">
       <Card className="rounded-2xl shadow-card">
-        <CardHeader>
-          <CardTitle className="text-base">Registered products</CardTitle>
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <CardTitle className="text-base">Registered products ({products.length})</CardTitle>
+          <Button size="sm" onClick={() => setAddOpen(true)}>
+            <Plus className="size-4" /> Add new product
+          </Button>
         </CardHeader>
-        <CardContent>
+        <CardContent className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Product name</TableHead>
+                <TableHead>Product ID</TableHead>
+                <TableHead>Name</TableHead>
                 <TableHead>Category</TableHead>
                 <TableHead>Active ingredient</TableHead>
+                <TableHead className="text-right">Registered batches</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
@@ -97,9 +135,11 @@ function ProductsPage() {
             <TableBody>
               {products.map((p) => (
                 <TableRow key={p.id}>
+                  <TableCell className="font-mono text-xs">{p.id}</TableCell>
                   <TableCell className="font-medium">{p.name}</TableCell>
                   <TableCell className="text-muted-foreground">{p.category}</TableCell>
                   <TableCell className="text-muted-foreground">{p.ingredient}</TableCell>
+                  <TableCell className="text-right tabular-nums">{batchCount(p.name)}</TableCell>
                   <TableCell>
                     <StatusBadge tone={toneForState(p.status)}>{p.status}</StatusBadge>
                   </TableCell>
@@ -129,7 +169,7 @@ function ProductsPage() {
       </Card>
 
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Add new product</DialogTitle>
             <DialogDescription>
@@ -141,25 +181,43 @@ function ProductsPage() {
               <Label htmlFor="name">Product name</Label>
               <Input id="name" name="name" required placeholder="e.g. Amoxicillin 500 mg" />
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="category">Category</Label>
-                <Input id="category" name="category" required placeholder="Antibiotic" />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="ingredient">Active ingredient</Label>
-                <Input id="ingredient" name="ingredient" required placeholder="Amoxicillin trihydrate" />
-              </div>
+            <div className="space-y-2">
+              <Label htmlFor="category">Category</Label>
+              <select
+                id="category"
+                name="category"
+                className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
+              >
+                {CATEGORIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="manufacturer">Manufacturer</Label>
-              <Input id="manufacturer" name="manufacturer" defaultValue={COMPANY.name} />
+              <Label htmlFor="ingredient">Active ingredient</Label>
+              <Input
+                id="ingredient"
+                name="ingredient"
+                required
+                placeholder="Amoxicillin trihydrate"
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="description">Description</Label>
-              <Textarea id="description" name="description" rows={3} placeholder="Short clinical description" />
+              <Textarea
+                id="description"
+                name="description"
+                rows={3}
+                placeholder="Short clinical description"
+              />
             </div>
-            <DialogFooter>
+            <div className="space-y-2">
+              <Label htmlFor="approvalNo">Regulatory approval number</Label>
+              <Input id="approvalNo" name="approvalNo" required placeholder="AU-REG-120001" />
+            </div>
+            <DialogFooter className="gap-2 sm:gap-2">
               <Button type="button" variant="outline" onClick={() => setAddOpen(false)}>
                 Cancel
               </Button>
@@ -170,7 +228,7 @@ function ProductsPage() {
       </Dialog>
 
       <Dialog open={!!viewing} onOpenChange={(o) => !o && setViewing(null)}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-md">
           <DialogHeader>
             <DialogTitle>{viewing?.name}</DialogTitle>
             <DialogDescription>{viewing?.id}</DialogDescription>
@@ -179,6 +237,11 @@ function ProductsPage() {
             <Row label="Category" value={viewing?.category} />
             <Row label="Active ingredient" value={viewing?.ingredient} />
             <Row label="Manufacturer" value={COMPANY.name} />
+            <Row label="Approval number" value={viewing?.approvalNo} />
+            <Row
+              label="Registered batches"
+              value={viewing ? String(batchCount(viewing.name)) : undefined}
+            />
             <Row label="Status" value={viewing?.status} />
             <div>
               <dt className="text-muted-foreground">Description</dt>
@@ -187,7 +250,7 @@ function ProductsPage() {
           </dl>
         </DialogContent>
       </Dialog>
-    </AppShell>
+    </div>
   );
 }
 

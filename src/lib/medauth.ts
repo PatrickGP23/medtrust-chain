@@ -492,16 +492,17 @@ export type Product = {
   name: string;
   category: string;
   ingredient: string;
-  status: "Active" | "Discontinued" | "In review";
+  status: "Active" | "Suspended" | "Under review";
   description: string;
+  approvalNo: string;
 };
 
 export const PRODUCTS: Product[] = [
-  { id: "PRD-001", name: "Amoxicillin 500 mg", category: "Antibiotic", ingredient: "Amoxicillin trihydrate", status: "Active", description: "Broad-spectrum penicillin capsules for bacterial infections." },
-  { id: "PRD-002", name: "Metformin 850 mg", category: "Antidiabetic", ingredient: "Metformin hydrochloride", status: "In review", description: "First-line oral therapy for type 2 diabetes." },
-  { id: "PRD-003", name: "Ibuprofen 400 mg", category: "Analgesic", ingredient: "Ibuprofen", status: "Active", description: "NSAID tablets for pain, fever and inflammation." },
-  { id: "PRD-004", name: "Azithromycin 250 mg", category: "Antibiotic", ingredient: "Azithromycin dihydrate", status: "Active", description: "Macrolide antibiotic for respiratory tract infections." },
-  { id: "PRD-005", name: "Paracetamol 1 g", category: "Analgesic", ingredient: "Paracetamol", status: "Discontinued", description: "Legacy 1 g presentation, superseded by 500 mg line." },
+  { id: "PRD-001", name: "Amoxicillin 500 mg", category: "Antibiotic", ingredient: "Amoxicillin trihydrate", status: "Active", description: "Broad-spectrum penicillin capsules for bacterial infections.", approvalNo: "AU-REG-118742" },
+  { id: "PRD-002", name: "Metformin 850 mg", category: "Antidiabetic", ingredient: "Metformin hydrochloride", status: "Under review", description: "First-line oral therapy for type 2 diabetes.", approvalNo: "AU-REG-118801" },
+  { id: "PRD-003", name: "Ibuprofen 400 mg", category: "Analgesic", ingredient: "Ibuprofen", status: "Active", description: "NSAID tablets for pain, fever and inflammation.", approvalNo: "AU-REG-119003" },
+  { id: "PRD-004", name: "Azithromycin 250 mg", category: "Antibiotic", ingredient: "Azithromycin dihydrate", status: "Active", description: "Macrolide antibiotic for respiratory tract infections.", approvalNo: "AU-REG-119288" },
+  { id: "PRD-005", name: "Paracetamol 1 g", category: "Analgesic", ingredient: "Paracetamol", status: "Suspended", description: "Legacy 1 g presentation, superseded by 500 mg line.", approvalNo: "AU-REG-114550" },
 ];
 
 export type PharmaBatch = {
@@ -513,14 +514,16 @@ export type PharmaBatch = {
   barcode: string;
   warehouse: string;
   quantity: number;
+  chainStatus: "Verified" | "Pending" | "Failed";
+  reports: number;
 };
 
 export const PHARMA_BATCHES: PharmaBatch[] = [
-  { id: "AMX-2401-A", product: "Amoxicillin 500 mg", manufactured: "2026-01-14", expiry: "2028-01-13", status: "Active", barcode: "8901234567890", warehouse: "Northgate WH-1", quantity: 24000 },
-  { id: "IBU-2402-D", product: "Ibuprofen 400 mg", manufactured: "2026-02-01", expiry: "2028-01-31", status: "Active", barcode: "8903334445556", warehouse: "Northgate WH-2", quantity: 18500 },
-  { id: "ATV-2312-K", product: "Atorvastatin 20 mg", manufactured: "2025-12-02", expiry: "2027-12-01", status: "Flagged", barcode: "8909999000111", warehouse: "Southbank WH-3", quantity: 12200 },
-  { id: "MET-2309-C", product: "Metformin 850 mg", manufactured: "2025-09-08", expiry: "2027-09-07", status: "Recalled", barcode: "8905550123456", warehouse: "Northgate WH-1", quantity: 40000 },
-  { id: "PCM-2205-B", product: "Paracetamol 1 g", manufactured: "2024-05-11", expiry: "2026-05-10", status: "Expired", barcode: "8901111222333", warehouse: "Southbank WH-3", quantity: 15100 },
+  { id: "AMX-2401-A", product: "Amoxicillin 500 mg", manufactured: "2026-01-14", expiry: "2028-01-13", status: "Active", barcode: "8901234567890", warehouse: "Northgate WH-1", quantity: 24000, chainStatus: "Verified", reports: 0 },
+  { id: "IBU-2402-D", product: "Ibuprofen 400 mg", manufactured: "2026-02-01", expiry: "2028-01-31", status: "Active", barcode: "8903334445556", warehouse: "Northgate WH-2", quantity: 18500, chainStatus: "Verified", reports: 1 },
+  { id: "ATV-2312-K", product: "Atorvastatin 20 mg", manufactured: "2025-12-02", expiry: "2027-12-01", status: "Flagged", barcode: "8909999000111", warehouse: "Southbank WH-3", quantity: 12200, chainStatus: "Failed", reports: 7 },
+  { id: "MET-2309-C", product: "Metformin 850 mg", manufactured: "2025-09-08", expiry: "2027-09-07", status: "Recalled", barcode: "8905550123456", warehouse: "Northgate WH-1", quantity: 40000, chainStatus: "Verified", reports: 4 },
+  { id: "PCM-2205-B", product: "Paracetamol 1 g", manufactured: "2024-05-11", expiry: "2026-05-10", status: "Expired", barcode: "8901111222333", warehouse: "Southbank WH-3", quantity: 15100, chainStatus: "Pending", reports: 0 },
 ];
 
 export type SupplyEvent = {
