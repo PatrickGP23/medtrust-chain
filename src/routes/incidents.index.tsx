@@ -1,20 +1,11 @@
 import { useMemo, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
-import { Flag, MapPin, UserRound, Link2, Building2, Megaphone, Table2, Columns3, AlertTriangle, CheckCircle2, Search } from "lucide-react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { Flag, Megaphone, Table2, Columns3, AlertTriangle, CheckCircle2, Search } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { StatusBadge, toneForState } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import {
   Select,
   SelectContent,
@@ -33,7 +24,7 @@ import {
 import { toast } from "sonner";
 import { INCIDENTS, REGULATOR, type Incident, type IncidentStatus } from "@/lib/medauth";
 
-export const Route = createFileRoute("/incidents")({
+export const Route = createFileRoute("/incidents/")({
   head: () => ({
     meta: [
       { title: "Incident Management — MedAuth" },
@@ -66,8 +57,8 @@ function IncidentsPage() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [statuses, setStatuses] = useState<Record<string, IncidentStatus>>({});
-  const [open, setOpen] = useState<Incident | null>(null);
   const [view, setView] = useState<"table" | "board">("table");
+  const navigate = useNavigate();
 
   const statusOf = (i: Incident) => statuses[i.id] ?? i.status;
 
@@ -160,13 +151,10 @@ function IncidentsPage() {
                   {i.id} · {i.flaggedByRole} {i.flaggedBy} · {regionOf(i)} · {i.date}
                 </p>
                 <p className="mt-2 text-[13px] leading-snug text-foreground">{i.description}</p>
-                <Button
-                  size="sm"
-                  variant="destructive"
-                  className="mt-3"
-                  onClick={() => setOpen(i)}
-                >
-                  Open investigation
+                <Button asChild size="sm" variant="destructive" className="mt-3">
+                  <Link to="/incidents/$id" params={{ id: i.id }}>
+                    Open investigation
+                  </Link>
                 </Button>
               </div>
             ))}
@@ -294,7 +282,11 @@ function IncidentsPage() {
               </TableHeader>
               <TableBody>
                 {rows.map((i) => (
-                  <TableRow key={i.id} className="cursor-pointer" onClick={() => setOpen(i)}>
+                  <TableRow
+                    key={i.id}
+                    className="cursor-pointer"
+                    onClick={() => navigate({ to: "/incidents/$id", params: { id: i.id } })}
+                  >
                     <TableCell className="font-mono text-xs">{i.id}</TableCell>
                     <TableCell className="font-medium">{i.medication}</TableCell>
                     <TableCell className="font-mono text-xs">{i.batch}</TableCell>
@@ -312,14 +304,14 @@ function IncidentsPage() {
                     </TableCell>
                     <TableCell className="text-right">
                       <Button
+                        asChild
                         size="sm"
                         variant="ghost"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setOpen(i);
-                        }}
+                        onClick={(e) => e.stopPropagation()}
                       >
-                        Open investigation
+                        <Link to="/incidents/$id" params={{ id: i.id }}>
+                          View
+                        </Link>
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -340,7 +332,7 @@ function IncidentsPage() {
             <IncidentBoard
               rows={rows}
               statusOf={statusOf}
-              onOpen={setOpen}
+              onOpen={(i) => navigate({ to: "/incidents/$id", params: { id: i.id } })}
               onMove={(id, s) => {
                 setStatuses((prev) => ({ ...prev, [id]: s }));
                 toast.success(`${id} moved to ${s}`);
@@ -350,17 +342,6 @@ function IncidentsPage() {
         </CardContent>
       </Card>
 
-      <Dialog open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
-          {open && (
-            <InvestigationDetail
-              incident={open}
-              status={statusOf(open)}
-              onStatus={(s) => setStatuses((prev) => ({ ...prev, [open.id]: s }))}
-            />
-          )}
-        </DialogContent>
-      </Dialog>
     </AppShell>
   );
 }
@@ -461,127 +442,5 @@ function IncidentBoard({
         );
       })}
     </div>
-  );
-}
-
-function InvestigationDetail({
-  incident,
-  status,
-  onStatus,
-}: {
-  incident: Incident;
-  status: IncidentStatus;
-  onStatus: (s: IncidentStatus) => void;
-}) {
-  const [notes, setNotes] = useState("");
-
-  return (
-    <>
-      <DialogHeader>
-        <DialogTitle className="flex flex-wrap items-center gap-2">
-          Investigation {incident.id}
-          <StatusBadge tone={toneForState(status)}>{status}</StatusBadge>
-        </DialogTitle>
-        <DialogDescription>
-          {incident.medication} · batch {incident.batch}
-        </DialogDescription>
-      </DialogHeader>
-
-      <div className="space-y-5">
-        <section className="grid gap-2 rounded-xl border border-border bg-muted/40 p-4 text-sm sm:grid-cols-2">
-          <p className="flex items-center gap-2 text-muted-foreground">
-            <UserRound className="size-4 shrink-0" />
-            {incident.flaggedBy} · {incident.flaggedByRole}
-          </p>
-          <p className="flex items-center gap-2 text-muted-foreground">
-            <MapPin className="size-4 shrink-0" />
-            {incident.location}
-          </p>
-          <p className="text-muted-foreground">Raised {incident.date}</p>
-          <p className="text-muted-foreground">Severity: {incident.severity}</p>
-          <p className="sm:col-span-2 text-foreground">{incident.description}</p>
-        </section>
-
-        <section>
-          <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold">
-            <Link2 className="size-4 text-primary" /> Supply chain record
-          </h3>
-          <ol className="space-y-2">
-            {incident.chain.map((c, idx) => (
-              <li key={idx} className="rounded-xl border border-border p-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-sm font-medium">{c.stage}</p>
-                  <span className="font-mono text-xs text-muted-foreground">{c.hash}</span>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  {c.actor} · {c.timestamp}
-                </p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section>
-          <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold">
-            <Building2 className="size-4 text-primary" /> Pharma company response
-          </h3>
-          <p className="rounded-xl border border-border bg-muted/40 p-3 text-sm text-foreground">
-            {incident.companyResponse ?? "No response received from the manufacturer yet."}
-          </p>
-        </section>
-
-        <section className="space-y-2">
-          <Label htmlFor="notes">Investigation notes</Label>
-          <Textarea
-            id="notes"
-            rows={3}
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="Record findings, inspection outcomes and next steps…"
-          />
-          <Button
-            size="sm"
-            variant="secondary"
-            onClick={() => {
-              if (!notes.trim()) return;
-              toast.success("Investigation note saved to the case file.");
-              setNotes("");
-            }}
-          >
-            Save note
-          </Button>
-        </section>
-
-        <section className="flex flex-wrap items-end gap-3 border-t border-border pt-4">
-          <div className="space-y-2">
-            <Label>Change status</Label>
-            <Select
-              value={status}
-              onValueChange={(v) => {
-                onStatus(v as IncidentStatus);
-                toast.success(`Case ${incident.id} marked "${v}".`);
-              }}
-            >
-              <SelectTrigger className="w-56">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {STATUSES.map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {s}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <Button
-            variant="destructive"
-            onClick={() => toast.success(`Public alert drafted for ${incident.medication}.`)}
-          >
-            <Megaphone className="size-4" /> Issue public alert
-          </Button>
-        </section>
-      </div>
-    </>
   );
 }
