@@ -4,7 +4,7 @@ import type { IncidentStatus } from "@/lib/medauth";
 export type CaseStatus = IncidentStatus | "Closed";
 
 export type CaseNote = { id: string; text: string; author: string; timestamp: string };
-export type CaseEvent = { id: string; label: string; detail?: string; timestamp: string };
+export type CaseEvent = { id: string; label: string; detail?: string | undefined; timestamp: string };
 
 type State = {
   statuses: Record<string, CaseStatus>;
