@@ -17,6 +17,7 @@ import {
   ShieldCheck,
   Activity,
   ScrollText,
+  Settings2,
 
   type LucideIcon,
   AlertTriangle,
@@ -112,6 +113,7 @@ const ITEM = {
   permissions: { label: "Roles & Permissions", to: "/permissions", icon: ShieldCheck },
   integrations: { label: "System Integrations", to: "/integrations", icon: Activity },
   auditLog: { label: "Audit Log", to: "/audit-log", icon: ScrollText },
+  administration: { label: "Administration", to: "/administration", icon: Settings2 },
 } satisfies Record<string, NavItem>;
 
 export const NAV_BY_ROLE: Record<RoleId, NavItem[]> = {
@@ -136,9 +138,8 @@ export const NAV_BY_ROLE: Record<RoleId, NavItem[]> = {
   ],
   admin: [
     ITEM.dashboard,
-    ITEM.users,
+    ITEM.administration,
     ITEM.permissions,
-    ITEM.integrations,
     ITEM.auditLog,
   ],
 };
@@ -819,19 +820,22 @@ export type AdminUser = {
   name: string;
   email: string;
   role: string;
-  state: "Active" | "Pending" | "Suspended";
+  org: string;
+  region: string;
+  state: "Active" | "Pending" | "Suspended" | "Inactive";
   registered: string;
+  lastLogin: string;
 };
 
 export const ADMIN_USERS: AdminUser[] = [
-  { id: "USR-1001", name: "Amara Osei", email: "amara.osei@wissen.com", role: "Pharmaceutical Company", state: "Active", registered: "2025-04-11" },
-  { id: "USR-1002", name: "Dev Patel", email: "dev.patel@wissen.com", role: "Pharmaceutical Company", state: "Active", registered: "2025-05-02" },
-  { id: "USR-1003", name: "Lena Fischer", email: "lena@greenfieldrx.com", role: "Pharmacist", state: "Active", registered: "2025-06-19" },
-  { id: "USR-1004", name: "Dr Aisha Rahman", email: "a.rahman@northside.health", role: "Healthcare Professional", state: "Active", registered: "2025-08-27" },
-  { id: "USR-1005", name: "Tomas Silva", email: "t.silva@nma.gov", role: "Regulatory Officer", state: "Active", registered: "2025-09-14" },
-  { id: "USR-1006", name: "Priya Raman", email: "priya.raman@wissen.com", role: "Administrator", state: "Active", registered: "2025-01-08" },
-  { id: "USR-1007", name: "Jordan Blake", email: "jordan.blake@riverbend.com", role: "Pharmacist", state: "Pending", registered: "2026-07-30" },
-  { id: "USR-1008", name: "Marcus Hale", email: "marcus.hale@mail.com", role: "Consumer", state: "Suspended", registered: "2026-02-03" },
+  { id: "USR-1001", name: "Amara Osei", email: "amara.osei@wissen.com", role: "Pharmaceutical Company", org: "WISSEN Pharma Works", region: "Greater Brisbane, QLD", state: "Active", registered: "2025-04-11", lastLogin: "2026-08-04 06:12" },
+  { id: "USR-1002", name: "Dev Patel", email: "dev.patel@wissen.com", role: "Pharmaceutical Company", org: "WISSEN Pharma Works", region: "Sydney, NSW", state: "Active", registered: "2025-05-02", lastLogin: "2026-08-03 17:48" },
+  { id: "USR-1003", name: "Lena Fischer", email: "lena@greenfieldrx.com", role: "Pharmacist", org: "Greenfield Pharmacy", region: "Gold Coast, QLD", state: "Active", registered: "2025-06-19", lastLogin: "2026-08-04 06:48" },
+  { id: "USR-1004", name: "Dr Aisha Rahman", email: "a.rahman@northside.health", role: "Healthcare Professional", org: "Northside Health", region: "Melbourne, VIC", state: "Active", registered: "2025-08-27", lastLogin: "2026-08-03 16:44" },
+  { id: "USR-1005", name: "Tomas Silva", email: "t.silva@nma.gov", role: "Regulatory Officer", org: "National Medicines Authority", region: "Canberra, ACT", state: "Active", registered: "2025-09-14", lastLogin: "2026-08-04 07:05" },
+  { id: "USR-1006", name: "Priya Raman", email: "priya.raman@wissen.com", role: "Administrator", org: "WISSEN Group", region: "Greater Brisbane, QLD", state: "Active", registered: "2025-01-08", lastLogin: "2026-08-04 07:22" },
+  { id: "USR-1007", name: "Jordan Blake", email: "jordan.blake@riverbend.com", role: "Pharmacist", org: "Riverbend Pharmacy", region: "Perth, WA", state: "Pending", registered: "2026-07-30", lastLogin: "2026-08-04 05:40" },
+  { id: "USR-1008", name: "Marcus Hale", email: "marcus.hale@mail.com", role: "Consumer", org: "—", region: "Adelaide, SA", state: "Suspended", registered: "2026-02-03", lastLogin: "2026-06-21 11:03" },
 ];
 
 export const ROLE_PERMISSIONS: {
@@ -848,6 +852,63 @@ export const ROLE_PERMISSIONS: {
   { role: "Pharmaceutical Company", scan: "Verify own products", flag: "Respond to flags", manage: "Products, batches, supply events", reports: "Batch analytics", admin: "None" },
   { role: "Regulatory Officer", scan: "Verify any pack", flag: "Investigate & escalate", manage: "Incidents & public alerts", reports: "Compliance reports", admin: "Deactivate accounts" },
   { role: "Administrator", scan: "Verify any pack", flag: "View all flags", manage: "All records", reports: "All reports", admin: "Full user, role & system control" },
+];
+
+export const PERMISSION_ACTIONS = [
+  "Verify medication",
+  "Report suspicious pack",
+  "View verification history",
+  "Manage products & batches",
+  "Investigate incidents",
+  "Issue public alerts",
+  "Generate compliance reports",
+  "Manage users & roles",
+  "Access system settings",
+] as const;
+
+export type PermissionAction = (typeof PERMISSION_ACTIONS)[number];
+
+export const PERMISSION_MATRIX: { role: string; allowed: PermissionAction[] }[] = [
+  { role: "Consumer", allowed: ["Verify medication", "Report suspicious pack", "View verification history"] },
+  { role: "Pharmacist", allowed: ["Verify medication", "Report suspicious pack", "View verification history"] },
+  {
+    role: "Healthcare Professional",
+    allowed: ["Verify medication", "Report suspicious pack", "View verification history", "Generate compliance reports"],
+  },
+  {
+    role: "Pharmaceutical Company",
+    allowed: ["Verify medication", "View verification history", "Manage products & batches", "Generate compliance reports"],
+  },
+  {
+    role: "Regulatory Officer",
+    allowed: [
+      "Verify medication",
+      "Report suspicious pack",
+      "View verification history",
+      "Investigate incidents",
+      "Issue public alerts",
+      "Generate compliance reports",
+    ],
+  },
+  { role: "Administrator", allowed: [...PERMISSION_ACTIONS] },
+];
+
+export type IntegrationMonitor = {
+  name: string;
+  type: string;
+  state: "Operational" | "Degraded" | "Down";
+  lastCheck: string;
+  latency: string;
+  uptime: string;
+};
+
+export const INTEGRATION_MONITORS: IntegrationMonitor[] = [
+  { name: "MedAuth API Gateway", type: "REST API", state: "Operational", lastCheck: "2026-08-04 07:24", latency: "128 ms", uptime: "99.98%" },
+  { name: "MedAuth Ledger (permissioned)", type: "Blockchain", state: "Operational", lastCheck: "2026-08-04 07:21", latency: "212 ms", uptime: "99.91%" },
+  { name: "Primary PostgreSQL cluster", type: "Database", state: "Operational", lastCheck: "2026-08-04 07:25", latency: "8 ms", uptime: "99.99%" },
+  { name: "Offline sync worker", type: "Queue", state: "Degraded", lastCheck: "2026-08-04 07:20", latency: "1.4 s", uptime: "98.72%" },
+  { name: "National Medicines Authority feed", type: "Partner API", state: "Operational", lastCheck: "2026-08-04 07:10", latency: "486 ms", uptime: "99.40%" },
+  { name: "Notification service (email/SMS)", type: "Messaging", state: "Operational", lastCheck: "2026-08-04 07:23", latency: "94 ms", uptime: "99.95%" },
 ];
 
 export type AuditEntry = {
