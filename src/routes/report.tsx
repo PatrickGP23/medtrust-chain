@@ -1,0 +1,370 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { AlertTriangle, CheckCircle2, UploadCloud, X } from "lucide-react";
+import { AppShell } from "@/components/app-shell";
+import { LocationPrecisionNote } from "@/components/location-precision-note";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/report")({
+  head: () => ({
+    meta: [
+      { title: "Report Suspicious Medication — MedAuth" },
+      {
+        name: "description",
+        content:
+          "Report a suspicious or suspected counterfeit medication with batch details, reason for concern, photos and severity.",
+      },
+      { property: "og:title", content: "Report Suspicious Medication — MedAuth" },
+      {
+        property: "og:description",
+        content: "Send a good-faith report about a suspicious medication to the regulator.",
+      },
+    ],
+  }),
+  component: ReportPage,
+});
+
+const REASONS = [
+  "Packaging looks damaged",
+  "Unusual smell or appearance",
+  "Price significantly lower than normal",
+  "Seal was already broken",
+  "Other",
+] as const;
+
+const SEVERITIES = ["Low", "Medium", "High"] as const;
+const DESC_LIMIT = 300;
+
+type Errors = Partial<
+  Record<"medication" | "batch" | "reason" | "description" | "severity" | "consent", string>
+>;
+
+function ReportPage() {
+  const [medication, setMedication] = useState("");
+  const [batch, setBatch] = useState("");
+  const [barcode, setBarcode] = useState("");
+  const [location, setLocation] = useState("");
+  const [purchased, setPurchased] = useState("");
+  const [reason, setReason] = useState("");
+  const [description, setDescription] = useState("");
+  const [photos, setPhotos] = useState<string[]>([]);
+  const [dragging, setDragging] = useState(false);
+  const [severity, setSeverity] = useState<string>("");
+  const [consent, setConsent] = useState(false);
+  const [errors, setErrors] = useState<Errors>({});
+  const [reference, setReference] = useState<string | null>(null);
+
+  function validate(): Errors {
+    const next: Errors = {};
+    if (!medication.trim()) next.medication = "Medication name is required.";
+    if (!batch.trim()) next.batch = "Batch number is required.";
+    if (!reason) next.reason = "Select a reason for concern.";
+    if (description.length > DESC_LIMIT)
+      next.description = `Description must be ${DESC_LIMIT} characters or fewer.`;
+    if (!severity) next.severity = "Select a severity level.";
+    if (!consent) next.consent = "You must confirm this report is made in good faith.";
+    return next;
+  }
+
+  function addFiles(files: FileList | null) {
+    if (!files) return;
+    setPhotos((prev) => [...prev, ...Array.from(files).map((f) => f.name)]);
+  }
+
+  if (reference) {
+    return (
+      <AppShell title="Report submitted" subtitle="Thanks — your report has been received.">
+        <Card className="rounded-2xl border-accent/25 bg-accent-soft shadow-card">
+          <CardContent className="space-y-4 py-10 text-center">
+            <CheckCircle2 className="mx-auto size-12 text-accent" />
+            <p className="text-xl font-semibold text-foreground">Report #{reference} submitted</p>
+            <p className="text-sm text-muted-foreground">
+              {medication} · batch {batch} · severity {severity}. A case officer will review this
+              within 24 hours.
+            </p>
+            <div className="flex flex-col gap-2 pt-2">
+              <Button asChild variant="outline">
+                <Link to="/dashboard">Back to dashboard</Link>
+              </Button>
+              <Button
+                onClick={() => {
+                  setReference(null);
+                  setMedication("");
+                  setBatch("");
+                  setBarcode("");
+                  setLocation("");
+                  setPurchased("");
+                  setReason("");
+                  setDescription("");
+                  setPhotos([]);
+                  setSeverity("");
+                  setConsent(false);
+                  setErrors({});
+                }}
+              >
+                Submit another report
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </AppShell>
+    );
+  }
+
+  return (
+    <AppShell
+      title="Report suspicious medication"
+      subtitle="Tell us what looked wrong — reports go to the National Medicines Authority."
+    >
+      <Card className="rounded-2xl shadow-card">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <AlertTriangle className="size-4 text-destructive" /> Suspicious medication report
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form
+            noValidate
+            className="space-y-5"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const next = validate();
+              setErrors(next);
+              if (Object.keys(next).length > 0) return;
+              setReference(String(4000 + Math.floor(Math.random() * 900)));
+            }}
+          >
+            <Field id="medication" label="Medication name" required error={errors.medication}>
+              <Input
+                id="medication"
+                value={medication}
+                maxLength={80}
+                aria-invalid={!!errors.medication}
+                onChange={(e) => setMedication(e.target.value)}
+                placeholder="e.g. Amoxicillin 500 mg"
+              />
+            </Field>
+
+            <Field id="batch" label="Batch number" required error={errors.batch}>
+              <Input
+                id="batch"
+                value={batch}
+                maxLength={40}
+                className="font-mono"
+                aria-invalid={!!errors.batch}
+                onChange={(e) => setBatch(e.target.value)}
+                placeholder="e.g. AMX-2401-A"
+              />
+            </Field>
+
+            <Field id="barcode" label="Barcode (optional)">
+              <Input
+                id="barcode"
+                value={barcode}
+                maxLength={40}
+                className="font-mono"
+                onChange={(e) => setBarcode(e.target.value)}
+                placeholder="13-digit GS1 code"
+              />
+            </Field>
+
+            <Field id="location" label="Purchase location">
+              <Input
+                id="location"
+                value={location}
+                maxLength={120}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder="Pharmacy or shop, city"
+              />
+              <LocationPrecisionNote />
+            </Field>
+
+            <Field id="purchased" label="Date of purchase">
+              <Input
+                id="purchased"
+                type="date"
+                value={purchased}
+                onChange={(e) => setPurchased(e.target.value)}
+              />
+            </Field>
+
+            <Field id="reason" label="Reason for concern" required error={errors.reason}>
+              <Select value={reason} onValueChange={(v) => setReason(v)}>
+                <SelectTrigger id="reason" aria-invalid={!!errors.reason}>
+                  <SelectValue placeholder="Select a reason" />
+                </SelectTrigger>
+                <SelectContent>
+                  {REASONS.map((r) => (
+                    <SelectItem key={r} value={r}>
+                      {r}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+
+            <Field
+              id="description"
+              label="Additional description"
+              error={errors.description}
+            >
+              <Textarea
+                id="description"
+                rows={5}
+                value={description}
+                aria-invalid={!!errors.description}
+                onChange={(e) => setDescription(e.target.value.slice(0, DESC_LIMIT))}
+                placeholder="Describe what you noticed…"
+              />
+              <p
+                aria-live="polite"
+                className={cn(
+                  "text-right text-xs",
+                  description.length >= DESC_LIMIT ? "text-destructive" : "text-muted-foreground",
+                )}
+              >
+                {description.length}/{DESC_LIMIT} characters
+              </p>
+            </Field>
+
+            <div className="space-y-2">
+              <Label>Photo upload</Label>
+              <label
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragging(true);
+                }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setDragging(false);
+                  addFiles(e.dataTransfer.files);
+                }}
+                className={cn(
+                  "flex min-h-[104px] cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-5 text-center text-sm transition-colors",
+                  dragging
+                    ? "border-primary bg-primary-soft text-primary"
+                    : "border-border bg-muted/40 text-muted-foreground hover:border-primary hover:text-primary",
+                )}
+              >
+                <UploadCloud className="size-6" />
+                <span>Drag and drop photos here, or tap to browse</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  className="hidden"
+                  onChange={(e) => addFiles(e.target.files)}
+                />
+              </label>
+              {photos.length > 0 ? (
+                <ul className="flex flex-wrap gap-2 pt-1">
+                  {photos.map((name, i) => (
+                    <li
+                      key={name + i}
+                      className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 text-xs"
+                    >
+                      {name}
+                      <button
+                        type="button"
+                        aria-label={`Remove ${name}`}
+                        onClick={() => setPhotos((prev) => prev.filter((_, j) => j !== i))}
+                      >
+                        <X className="size-3.5 text-muted-foreground" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+
+            <div className="space-y-2">
+              <Label>
+                Severity <span className="text-destructive">*</span>
+              </Label>
+              <RadioGroup
+                value={severity}
+                onValueChange={setSeverity}
+                className="flex flex-col gap-2"
+              >
+                {SEVERITIES.map((s) => (
+                  <label
+                    key={s}
+                    className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-border px-3 text-[15px] font-medium text-foreground"
+                  >
+                    <RadioGroupItem value={s} id={`sev-${s}`} />
+                    {s}
+                  </label>
+                ))}
+              </RadioGroup>
+              {errors.severity ? <ErrorText>{errors.severity}</ErrorText> : null}
+            </div>
+
+            <div className="space-y-2">
+              <label className="flex min-h-11 cursor-pointer items-start gap-3 text-[15px] text-foreground">
+                <Checkbox
+                  checked={consent}
+                  onCheckedChange={(v) => setConsent(v === true)}
+                  className="mt-1"
+                  aria-invalid={!!errors.consent}
+                />
+                I confirm this report is made in good faith
+              </label>
+              {errors.consent ? <ErrorText>{errors.consent}</ErrorText> : null}
+            </div>
+
+            <Button type="submit" size="lg" className="w-full">
+              Submit Report
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+    </AppShell>
+  );
+}
+
+function Field({
+  id,
+  label,
+  required,
+  error,
+  children,
+}: {
+  id: string;
+  label: string;
+  required?: boolean;
+  error?: string | undefined;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={id}>
+        {label} {required ? <span className="text-destructive">*</span> : null}
+      </Label>
+      {children}
+      {error ? <ErrorText>{error}</ErrorText> : null}
+    </div>
+  );
+}
+
+function ErrorText({ children }: { children: React.ReactNode }) {
+  return (
+    <p role="alert" className="text-xs font-medium text-destructive">
+      {children}
+    </p>
+  );
+}
