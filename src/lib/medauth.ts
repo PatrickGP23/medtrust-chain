@@ -17,6 +17,7 @@ import {
   ShieldCheck,
   Activity,
   ScrollText,
+  Settings2,
 
   type LucideIcon,
   AlertTriangle,

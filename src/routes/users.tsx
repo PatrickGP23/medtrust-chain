@@ -84,8 +84,11 @@ function UsersPage() {
         name: draft.name.trim(),
         email: draft.email.trim(),
         role: draft.role,
+        org: "—",
+        region: "—",
         state: "Pending",
         registered: new Date().toISOString().slice(0, 10),
+        lastLogin: "—",
       },
       ...r,
     ]);
