@@ -19,6 +19,7 @@ import {
   ScrollText,
 
   type LucideIcon,
+  AlertTriangle,
 } from "lucide-react";
 
 export type RoleId =

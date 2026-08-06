@@ -15,6 +15,7 @@ import {
   ScrollText,
   ShieldQuestion,
   type LucideIcon,
+  AlertTriangle,
 } from "lucide-react";
 import {
   Area,
@@ -103,6 +104,11 @@ function ConsumerDashboard() {
               <ScanLine className="size-5" /> Scan Medication
             </Link>
           </Button>
+          <Button asChild size="lg" variant="outline" className="h-14 px-8 text-base">
+            <Link to="/report">
+              <AlertTriangle className="size-5" /> Report Suspicious Medication
+            </Link>
+          </Button>
         </CardContent>
       </Card>
 
@@ -165,6 +171,7 @@ function PharmacistDashboard() {
   const actions = [
     { label: "Scan Medication", to: "/verify", icon: ScanLine },
     { label: "View Alerts", to: "/alerts", icon: BellRing },
+    { label: "Report Suspicious Medication", to: "/report", icon: AlertTriangle },
     { label: "Submit Flag", to: "/flag", icon: Flag },
     { label: "Scan History", to: "/history", icon: History },
   ] as const;
@@ -289,6 +296,11 @@ function HcpDashboard() {
         <Button asChild size="lg" variant="outline" className="h-14 justify-start text-base">
           <Link to="/flag">
             <Flag className="size-5" /> Quick flag
+          </Link>
+        </Button>
+        <Button asChild size="lg" variant="outline" className="h-14 justify-start text-base">
+          <Link to="/report">
+            <AlertTriangle className="size-5" /> Report suspicious medication
           </Link>
         </Button>
       </div>
