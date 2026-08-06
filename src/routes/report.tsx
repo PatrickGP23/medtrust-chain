@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { AlertTriangle, CheckCircle2, UploadCloud, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Info, UploadCloud, X } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { LocationPrecisionNote } from "@/components/location-precision-note";
+import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -67,6 +68,7 @@ function ReportPage() {
   const [consent, setConsent] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [reference, setReference] = useState<string | null>(null);
+  const [submittedAt, setSubmittedAt] = useState("");
 
   function validate(): Errors {
     const next: Errors = {};
@@ -88,41 +90,84 @@ function ReportPage() {
   if (reference) {
     return (
       <AppShell title="Report submitted" subtitle="Thanks — your report has been received.">
-        <Card className="rounded-2xl border-accent/25 bg-accent-soft shadow-card">
-          <CardContent className="space-y-4 py-10 text-center">
-            <CheckCircle2 className="mx-auto size-12 text-accent" />
-            <p className="text-xl font-semibold text-foreground">Report #{reference} submitted</p>
-            <p className="text-sm text-muted-foreground">
-              {medication} · batch {batch} · severity {severity}. A case officer will review this
-              within 24 hours.
-            </p>
-            <div className="flex flex-col gap-2 pt-2">
-              <Button asChild variant="outline">
-                <Link to="/dashboard">Back to dashboard</Link>
-              </Button>
-              <Button
-                onClick={() => {
-                  setReference(null);
-                  setMedication("");
-                  setBatch("");
-                  setBarcode("");
-                  setLocation("");
-                  setPurchased("");
-                  setReason("");
-                  setDescription("");
-                  setPhotos([]);
-                  setSeverity("");
-                  setConsent(false);
-                  setErrors({});
-                }}
-              >
-                Submit another report
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+        <div className="space-y-4">
+          <Card className="rounded-2xl border-accent/25 bg-accent-soft shadow-card">
+            <CardContent className="space-y-4 py-8 text-center">
+              <div className="relative mx-auto flex size-24 items-center justify-center">
+                <span className="absolute inset-0 animate-ping rounded-full bg-accent/20" />
+                <span className="absolute inset-2 rounded-full bg-accent/15" />
+                <CheckCircle2
+                  className="relative size-16 animate-scale-in text-accent"
+                  strokeWidth={2.2}
+                />
+              </div>
+              <h2 className="text-[22px] font-semibold leading-tight text-foreground">
+                Report Submitted Successfully
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {medication} · batch {batch} · severity {severity}
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-2xl shadow-card">
+            <CardContent className="space-y-3 py-5">
+              <div>
+                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  Reference number
+                </p>
+                <p className="font-mono text-xl font-semibold tracking-tight text-foreground">
+                  {reference}
+                </p>
+              </div>
+              <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
+                <span className="text-sm text-muted-foreground">Submitted</span>
+                <span className="text-sm font-medium text-foreground">{submittedAt}</span>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-sm text-muted-foreground">Status</span>
+                <StatusBadge tone="warning">Under Review</StatusBadge>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-2xl border-primary/20 bg-primary-soft shadow-card">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base text-primary">
+                <Info className="size-4" /> What happens next?
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ul className="space-y-2.5 text-[15px] leading-snug text-foreground">
+                {[
+                  "A case officer at the National Medicines Authority reviews your report within 24 hours.",
+                  "The batch is checked against the blockchain ledger and the manufacturer's records.",
+                  "If risk is confirmed, a regional alert and recall notice are issued to pharmacies.",
+                  "You'll be notified of the outcome, and can track progress with your reference number.",
+                ].map((line, i) => (
+                  <li key={i} className="flex gap-3">
+                    <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">
+                      {i + 1}
+                    </span>
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+
+          <div className="flex flex-col gap-2">
+            <Button asChild size="lg">
+              <Link to="/history">Track this report</Link>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <Link to="/dashboard">Return to dashboard</Link>
+            </Button>
+          </div>
+        </div>
       </AppShell>
     );
+
   }
 
   return (
@@ -145,7 +190,16 @@ function ReportPage() {
               const next = validate();
               setErrors(next);
               if (Object.keys(next).length > 0) return;
-              setReference(String(4000 + Math.floor(Math.random() * 900)));
+              setSubmittedAt(
+                new Date().toLocaleString(undefined, {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                }),
+              );
+              setReference(`#MED-2025-${4000 + Math.floor(Math.random() * 900)}`);
             }}
           >
             <Field id="medication" label="Medication name" required error={errors.medication}>
