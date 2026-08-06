@@ -31,6 +31,7 @@ import { Route as ProReportsRouteImport } from './routes/pro-reports'
 import { Route as ProductsRouteImport } from './routes/products'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as RecallsRouteImport } from './routes/recalls'
+import { Route as ReportRouteImport } from './routes/report'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as ScansRouteImport } from './routes/scans'
 import { Route as SettingsRouteImport } from './routes/settings'
@@ -149,6 +150,11 @@ const RecallsRoute = RecallsRouteImport.update({
   path: '/recalls',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReportRoute = ReportRouteImport.update({
+  id: '/report',
+  path: '/report',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReportsRoute = ReportsRouteImport.update({
   id: '/reports',
   path: '/reports',
@@ -208,6 +214,7 @@ export interface FileRoutesByFullPath {
   '/products': typeof ProductsRoute
   '/profile': typeof ProfileRoute
   '/recalls': typeof RecallsRoute
+  '/report': typeof ReportRoute
   '/reports': typeof ReportsRoute
   '/scans': typeof ScansRoute
   '/settings': typeof SettingsRoute
@@ -239,6 +246,7 @@ export interface FileRoutesByTo {
   '/products': typeof ProductsRoute
   '/profile': typeof ProfileRoute
   '/recalls': typeof RecallsRoute
+  '/report': typeof ReportRoute
   '/reports': typeof ReportsRoute
   '/scans': typeof ScansRoute
   '/settings': typeof SettingsRoute
@@ -271,6 +279,7 @@ export interface FileRoutesById {
   '/products': typeof ProductsRoute
   '/profile': typeof ProfileRoute
   '/recalls': typeof RecallsRoute
+  '/report': typeof ReportRoute
   '/reports': typeof ReportsRoute
   '/scans': typeof ScansRoute
   '/settings': typeof SettingsRoute
@@ -304,6 +313,7 @@ export interface FileRouteTypes {
     | '/products'
     | '/profile'
     | '/recalls'
+    | '/report'
     | '/reports'
     | '/scans'
     | '/settings'
@@ -335,6 +345,7 @@ export interface FileRouteTypes {
     | '/products'
     | '/profile'
     | '/recalls'
+    | '/report'
     | '/reports'
     | '/scans'
     | '/settings'
@@ -366,6 +377,7 @@ export interface FileRouteTypes {
     | '/products'
     | '/profile'
     | '/recalls'
+    | '/report'
     | '/reports'
     | '/scans'
     | '/settings'
@@ -398,6 +410,7 @@ export interface RootRouteChildren {
   ProductsRoute: typeof ProductsRoute
   ProfileRoute: typeof ProfileRoute
   RecallsRoute: typeof RecallsRoute
+  ReportRoute: typeof ReportRoute
   ReportsRoute: typeof ReportsRoute
   ScansRoute: typeof ScansRoute
   SettingsRoute: typeof SettingsRoute
@@ -563,6 +576,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RecallsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/report': {
+      id: '/report'
+      path: '/report'
+      fullPath: '/report'
+      preLoaderRoute: typeof ReportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reports': {
       id: '/reports'
       path: '/reports'
@@ -638,6 +658,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProductsRoute: ProductsRoute,
   ProfileRoute: ProfileRoute,
   RecallsRoute: RecallsRoute,
+  ReportRoute: ReportRoute,
   ReportsRoute: ReportsRoute,
   ScansRoute: ScansRoute,
   SettingsRoute: SettingsRoute,
