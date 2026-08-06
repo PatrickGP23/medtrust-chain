@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Flag, MapPin, UserRound, Link2, Building2, Megaphone, Table2, Columns3, AlertTriangle, CheckCircle2, Search } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { StatusBadge, toneForState } from "@/components/status-badge";
@@ -33,7 +33,7 @@ import {
 import { toast } from "sonner";
 import { INCIDENTS, REGULATOR, type Incident, type IncidentStatus } from "@/lib/medauth";
 
-export const Route = createFileRoute("/incidents")({
+export const Route = createFileRoute("/incidents/")({
   head: () => ({
     meta: [
       { title: "Incident Management — MedAuth" },
@@ -68,6 +68,7 @@ function IncidentsPage() {
   const [statuses, setStatuses] = useState<Record<string, IncidentStatus>>({});
   const [open, setOpen] = useState<Incident | null>(null);
   const [view, setView] = useState<"table" | "board">("table");
+  const navigate = useNavigate();
 
   const statusOf = (i: Incident) => statuses[i.id] ?? i.status;
 
@@ -160,13 +161,10 @@ function IncidentsPage() {
                   {i.id} · {i.flaggedByRole} {i.flaggedBy} · {regionOf(i)} · {i.date}
                 </p>
                 <p className="mt-2 text-[13px] leading-snug text-foreground">{i.description}</p>
-                <Button
-                  size="sm"
-                  variant="destructive"
-                  className="mt-3"
-                  onClick={() => setOpen(i)}
-                >
-                  Open investigation
+                <Button asChild size="sm" variant="destructive" className="mt-3">
+                  <Link to="/incidents/$id" params={{ id: i.id }}>
+                    Open investigation
+                  </Link>
                 </Button>
               </div>
             ))}
@@ -294,7 +292,11 @@ function IncidentsPage() {
               </TableHeader>
               <TableBody>
                 {rows.map((i) => (
-                  <TableRow key={i.id} className="cursor-pointer" onClick={() => setOpen(i)}>
+                  <TableRow
+                    key={i.id}
+                    className="cursor-pointer"
+                    onClick={() => navigate({ to: "/incidents/$id", params: { id: i.id } })}
+                  >
                     <TableCell className="font-mono text-xs">{i.id}</TableCell>
                     <TableCell className="font-medium">{i.medication}</TableCell>
                     <TableCell className="font-mono text-xs">{i.batch}</TableCell>
@@ -312,14 +314,14 @@ function IncidentsPage() {
                     </TableCell>
                     <TableCell className="text-right">
                       <Button
+                        asChild
                         size="sm"
                         variant="ghost"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setOpen(i);
-                        }}
+                        onClick={(e) => e.stopPropagation()}
                       >
-                        Open investigation
+                        <Link to="/incidents/$id" params={{ id: i.id }}>
+                          View
+                        </Link>
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -340,7 +342,7 @@ function IncidentsPage() {
             <IncidentBoard
               rows={rows}
               statusOf={statusOf}
-              onOpen={setOpen}
+              onOpen={(i) => navigate({ to: "/incidents/$id", params: { id: i.id } })}
               onMove={(id, s) => {
                 setStatuses((prev) => ({ ...prev, [id]: s }));
                 toast.success(`${id} moved to ${s}`);

@@ -39,6 +39,7 @@ import { Route as ShipmentsRouteImport } from './routes/shipments'
 import { Route as SupplyChainRouteImport } from './routes/supply-chain'
 import { Route as UsersRouteImport } from './routes/users'
 import { Route as VerifyRouteImport } from './routes/verify'
+import { Route as IncidentsIdRouteImport } from './routes/incidents.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -190,6 +191,11 @@ const VerifyRoute = VerifyRouteImport.update({
   path: '/verify',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IncidentsIdRoute = IncidentsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => IncidentsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -202,7 +208,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRoute
   '/flag': typeof FlagRoute
   '/history': typeof HistoryRoute
-  '/incidents': typeof IncidentsRoute
+  '/incidents': typeof IncidentsRouteWithChildren
   '/integrations': typeof IntegrationsRoute
   '/inventory': typeof InventoryRoute
   '/login': typeof LoginRoute
@@ -222,6 +228,7 @@ export interface FileRoutesByFullPath {
   '/supply-chain': typeof SupplyChainRoute
   '/users': typeof UsersRoute
   '/verify': typeof VerifyRoute
+  '/incidents/$id': typeof IncidentsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -234,7 +241,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardRoute
   '/flag': typeof FlagRoute
   '/history': typeof HistoryRoute
-  '/incidents': typeof IncidentsRoute
+  '/incidents': typeof IncidentsRouteWithChildren
   '/integrations': typeof IntegrationsRoute
   '/inventory': typeof InventoryRoute
   '/login': typeof LoginRoute
@@ -254,6 +261,7 @@ export interface FileRoutesByTo {
   '/supply-chain': typeof SupplyChainRoute
   '/users': typeof UsersRoute
   '/verify': typeof VerifyRoute
+  '/incidents/$id': typeof IncidentsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -267,7 +275,7 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRoute
   '/flag': typeof FlagRoute
   '/history': typeof HistoryRoute
-  '/incidents': typeof IncidentsRoute
+  '/incidents': typeof IncidentsRouteWithChildren
   '/integrations': typeof IntegrationsRoute
   '/inventory': typeof InventoryRoute
   '/login': typeof LoginRoute
@@ -287,6 +295,7 @@ export interface FileRoutesById {
   '/supply-chain': typeof SupplyChainRoute
   '/users': typeof UsersRoute
   '/verify': typeof VerifyRoute
+  '/incidents/$id': typeof IncidentsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -321,6 +330,7 @@ export interface FileRouteTypes {
     | '/supply-chain'
     | '/users'
     | '/verify'
+    | '/incidents/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -353,6 +363,7 @@ export interface FileRouteTypes {
     | '/supply-chain'
     | '/users'
     | '/verify'
+    | '/incidents/$id'
   id:
     | '__root__'
     | '/'
@@ -385,6 +396,7 @@ export interface FileRouteTypes {
     | '/supply-chain'
     | '/users'
     | '/verify'
+    | '/incidents/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -398,7 +410,7 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRoute
   FlagRoute: typeof FlagRoute
   HistoryRoute: typeof HistoryRoute
-  IncidentsRoute: typeof IncidentsRoute
+  IncidentsRoute: typeof IncidentsRouteWithChildren
   IntegrationsRoute: typeof IntegrationsRoute
   InventoryRoute: typeof InventoryRoute
   LoginRoute: typeof LoginRoute
@@ -632,8 +644,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VerifyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/incidents/$id': {
+      id: '/incidents/$id'
+      path: '/$id'
+      fullPath: '/incidents/$id'
+      preLoaderRoute: typeof IncidentsIdRouteImport
+      parentRoute: typeof IncidentsRoute
+    }
   }
 }
+
+interface IncidentsRouteChildren {
+  IncidentsIdRoute: typeof IncidentsIdRoute
+}
+
+const IncidentsRouteChildren: IncidentsRouteChildren = {
+  IncidentsIdRoute: IncidentsIdRoute,
+}
+
+const IncidentsRouteWithChildren = IncidentsRoute._addFileChildren(
+  IncidentsRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -646,7 +677,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRoute,
   FlagRoute: FlagRoute,
   HistoryRoute: HistoryRoute,
-  IncidentsRoute: IncidentsRoute,
+  IncidentsRoute: IncidentsRouteWithChildren,
   IntegrationsRoute: IntegrationsRoute,
   InventoryRoute: InventoryRoute,
   LoginRoute: LoginRoute,
