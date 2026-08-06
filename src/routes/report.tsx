@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { AlertTriangle, CheckCircle2, UploadCloud, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Info, UploadCloud, X } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { LocationPrecisionNote } from "@/components/location-precision-note";
+import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -67,6 +68,7 @@ function ReportPage() {
   const [consent, setConsent] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [reference, setReference] = useState<string | null>(null);
+  const [submittedAt, setSubmittedAt] = useState("");
 
   function validate(): Errors {
     const next: Errors = {};
@@ -188,7 +190,16 @@ function ReportPage() {
               const next = validate();
               setErrors(next);
               if (Object.keys(next).length > 0) return;
-              setReference(String(4000 + Math.floor(Math.random() * 900)));
+              setSubmittedAt(
+                new Date().toLocaleString(undefined, {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                }),
+              );
+              setReference(`#MED-2025-${4000 + Math.floor(Math.random() * 900)}`);
             }}
           >
             <Field id="medication" label="Medication name" required error={errors.medication}>
