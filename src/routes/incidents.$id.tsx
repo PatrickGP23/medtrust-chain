@@ -39,6 +39,12 @@ import {
 import { toast } from "sonner";
 import { INCIDENTS } from "@/lib/medauth";
 import {
+  demoIncidentFrom,
+  markDemoReportAlerted,
+  markDemoReportReviewed,
+  useDemoReport,
+} from "@/lib/use-demo-report";
+import {
   addCaseEvent,
   addCaseNote,
   setCaseStatus,
@@ -72,19 +78,28 @@ const CASE_STATUSES: CaseStatus[] = [
   "Escalated",
   "Closed",
 ];
-const REGIONS = ["Queensland", "New South Wales", "Victoria", "Western Australia", "Nationwide"];
+const REGIONS = [
+  { label: "Queensland", short: "QLD" },
+  { label: "New South Wales", short: "NSW" },
+  { label: "Victoria", short: "VIC" },
+  { label: "Western Australia", short: "WA" },
+  { label: "Nationwide", short: "national" },
+];
 const SEVERITIES = ["Low", "Medium", "High"] as const;
 
 function IncidentDetailPage() {
   const { id } = Route.useParams();
   const navigate = useNavigate();
   const store = useIncidentState();
-  const incident = INCIDENTS.find((i) => i.id === id);
+  const demoReport = useDemoReport();
+  const incident =
+    INCIDENTS.find((i) => i.id === id) ??
+    (demoReport && demoIncidentFrom(demoReport).id === id ? demoIncidentFrom(demoReport) : undefined);
 
   const [note, setNote] = useState("");
   const [alertOpen, setAlertOpen] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
-  const [alertRegion, setAlertRegion] = useState(REGIONS[0]!);
+  const [alertRegion, setAlertRegion] = useState(REGIONS[0]!.short);
   const [alertSeverity, setAlertSeverity] = useState<(typeof SEVERITIES)[number]>("High");
   const [alertExpiry, setAlertExpiry] = useState("");
 
@@ -128,10 +143,13 @@ function IncidentDetailPage() {
       `Public alert issued (${alertSeverity})`,
       `${alertRegion} · expires ${alertExpiry}`,
     );
+    if (demoReport && incident.id === demoIncidentFrom(demoReport).id) {
+      markDemoReportAlerted(alertRegion);
+    }
     setAlertOpen(false);
     setAlertMessage("");
     setAlertExpiry("");
-    toast.success(`Public alert issued for ${alertRegion}.`);
+    toast.success(`Public alert issued for ${alertRegion} region`);
   };
 
   return (
@@ -295,7 +313,14 @@ function IncidentDetailPage() {
                   value={status}
                   onValueChange={(v) => {
                     setCaseStatus(incident.id, v as CaseStatus);
-                    toast.success(`Case ${incident.id} marked "${v}".`);
+                    if (v === "Under investigation") {
+                      markDemoReportReviewed();
+                      toast.success(
+                        `Case ${incident.id} is now Under Investigation — the reporter has been notified.`,
+                      );
+                    } else {
+                      toast.success(`Case ${incident.id} marked "${v}".`);
+                    }
                   }}
                 >
                   <SelectTrigger className="w-full" aria-label="Update case status">
@@ -376,8 +401,8 @@ function IncidentDetailPage() {
                 </SelectTrigger>
                 <SelectContent>
                   {REGIONS.map((r) => (
-                    <SelectItem key={r} value={r}>
-                      {r}
+                    <SelectItem key={r.short} value={r.short}>
+                      {r.label} ({r.short})
                     </SelectItem>
                   ))}
                 </SelectContent>
