@@ -19,12 +19,43 @@ export type DemoReport = {
   alertRegion: string | null;
 };
 
+const KEY = "medauth.demo-report";
+
 let report: DemoReport | null = null;
+let hydrated = false;
 const listeners = new Set<() => void>();
 
-const emit = () => listeners.forEach((l) => l());
+const persist = () => {
+  try {
+    if (report) window.localStorage.setItem(KEY, JSON.stringify(report));
+    else window.localStorage.removeItem(KEY);
+  } catch {
+    /* ignore */
+  }
+};
+
+const emit = () => {
+  persist();
+  listeners.forEach((l) => l());
+};
+
+const hydrate = () => {
+  if (hydrated) return;
+  hydrated = true;
+  try {
+    const raw = window.localStorage.getItem(KEY);
+    if (raw) {
+      report = JSON.parse(raw) as DemoReport;
+      listeners.forEach((l) => l());
+    }
+  } catch {
+    /* ignore */
+  }
+};
+
 const subscribe = (l: () => void) => {
   listeners.add(l);
+  hydrate();
   return () => listeners.delete(l);
 };
 const getSnapshot = () => report;
