@@ -21,6 +21,7 @@ import {
 
   type LucideIcon,
   AlertTriangle,
+  FileSearch,
 } from "lucide-react";
 
 export type RoleId =
