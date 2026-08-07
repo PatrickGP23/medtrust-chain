@@ -37,6 +37,7 @@ import { Route as ScansRouteImport } from './routes/scans'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ShipmentsRouteImport } from './routes/shipments'
 import { Route as SupplyChainRouteImport } from './routes/supply-chain'
+import { Route as TrackRouteImport } from './routes/track'
 import { Route as UsersRouteImport } from './routes/users'
 import { Route as VerifyRouteImport } from './routes/verify'
 import { Route as IncidentsIndexRouteImport } from './routes/incidents.index'
@@ -182,6 +183,11 @@ const SupplyChainRoute = SupplyChainRouteImport.update({
   path: '/supply-chain',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TrackRoute = TrackRouteImport.update({
+  id: '/track',
+  path: '/track',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UsersRoute = UsersRouteImport.update({
   id: '/users',
   path: '/users',
@@ -232,6 +238,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/shipments': typeof ShipmentsRoute
   '/supply-chain': typeof SupplyChainRoute
+  '/track': typeof TrackRoute
   '/users': typeof UsersRoute
   '/verify': typeof VerifyRoute
   '/incidents/$id': typeof IncidentsIdRoute
@@ -266,6 +273,7 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/shipments': typeof ShipmentsRoute
   '/supply-chain': typeof SupplyChainRoute
+  '/track': typeof TrackRoute
   '/users': typeof UsersRoute
   '/verify': typeof VerifyRoute
   '/incidents/$id': typeof IncidentsIdRoute
@@ -301,6 +309,7 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/shipments': typeof ShipmentsRoute
   '/supply-chain': typeof SupplyChainRoute
+  '/track': typeof TrackRoute
   '/users': typeof UsersRoute
   '/verify': typeof VerifyRoute
   '/incidents/$id': typeof IncidentsIdRoute
@@ -337,6 +346,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/shipments'
     | '/supply-chain'
+    | '/track'
     | '/users'
     | '/verify'
     | '/incidents/$id'
@@ -371,6 +381,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/shipments'
     | '/supply-chain'
+    | '/track'
     | '/users'
     | '/verify'
     | '/incidents/$id'
@@ -405,6 +416,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/shipments'
     | '/supply-chain'
+    | '/track'
     | '/users'
     | '/verify'
     | '/incidents/$id'
@@ -440,6 +452,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   ShipmentsRoute: typeof ShipmentsRoute
   SupplyChainRoute: typeof SupplyChainRoute
+  TrackRoute: typeof TrackRoute
   UsersRoute: typeof UsersRoute
   VerifyRoute: typeof VerifyRoute
   IncidentsIdRoute: typeof IncidentsIdRoute
@@ -644,6 +657,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SupplyChainRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/track': {
+      id: '/track'
+      path: '/track'
+      fullPath: '/track'
+      preLoaderRoute: typeof TrackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/users': {
       id: '/users'
       path: '/users'
@@ -704,6 +724,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   ShipmentsRoute: ShipmentsRoute,
   SupplyChainRoute: SupplyChainRoute,
+  TrackRoute: TrackRoute,
   UsersRoute: UsersRoute,
   VerifyRoute: VerifyRoute,
   IncidentsIdRoute: IncidentsIdRoute,

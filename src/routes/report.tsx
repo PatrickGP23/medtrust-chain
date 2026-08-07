@@ -19,6 +19,8 @@ import {
 } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { DEMO_REFERENCE, submitDemoReport } from "@/lib/use-demo-report";
+
 
 export const Route = createFileRoute("/report")({
   head: () => ({
@@ -158,7 +160,7 @@ function ReportPage() {
 
           <div className="flex flex-col gap-2">
             <Button asChild size="lg">
-              <Link to="/history">Track this report</Link>
+              <Link to="/track">Track this report</Link>
             </Button>
             <Button asChild size="lg" variant="outline">
               <Link to="/dashboard">Return to dashboard</Link>
@@ -199,7 +201,17 @@ function ReportPage() {
                   minute: "2-digit",
                 }),
               );
-              setReference(`#MED-2025-${4000 + Math.floor(Math.random() * 900)}`);
+              submitDemoReport({
+                medication,
+                batch,
+                barcode,
+                location,
+                severity: severity as "Low" | "Medium" | "High",
+                reason,
+                description,
+              });
+              setReference(DEMO_REFERENCE);
+
             }}
           >
             <Field id="medication" label="Medication name" required error={errors.medication}>

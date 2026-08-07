@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/table";
 import { toast } from "sonner";
 import { INCIDENTS, REGULATOR, type Incident, type IncidentStatus } from "@/lib/medauth";
+import { demoIncidentFrom, useDemoReport } from "@/lib/use-demo-report";
 
 export const Route = createFileRoute("/incidents/")({
   head: () => ({
@@ -59,12 +60,18 @@ function IncidentsPage() {
   const [statuses, setStatuses] = useState<Record<string, IncidentStatus>>({});
   const [view, setView] = useState<"table" | "board">("table");
   const navigate = useNavigate();
+  const demoReport = useDemoReport();
+
+  const source = useMemo(
+    () => (demoReport ? [demoIncidentFrom(demoReport), ...INCIDENTS] : INCIDENTS),
+    [demoReport],
+  );
 
   const statusOf = (i: Incident) => statuses[i.id] ?? i.status;
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return INCIDENTS.filter((i) => filter === "all" || statusOf(i) === filter)
+    return source.filter((i) => filter === "all" || statusOf(i) === filter)
       .filter((i) => severity === "all" || i.severity === severity)
       .filter((i) => region === "all" || regionOf(i) === region)
       .filter((i) => (!from || i.date >= from) && (!to || i.date <= to))
@@ -75,11 +82,11 @@ function IncidentsPage() {
             v.toLowerCase().includes(q),
           ),
       );
-  }, [query, filter, severity, region, from, to, statuses]);
+  }, [query, filter, severity, region, from, to, statuses, source]);
 
-  const all = INCIDENTS.map((i) => ({ i, s: statusOf(i) }));
+  const all = source.map((i) => ({ i, s: statusOf(i) }));
   const stats = [
-    { label: "Total reports", value: INCIDENTS.length, icon: Flag, hint: "All time" },
+    { label: "Total reports", value: source.length, icon: Flag, hint: "All time" },
     {
       label: "Open investigations",
       value: all.filter((x) => x.s === "Open" || x.s === "Under investigation").length,
@@ -95,7 +102,7 @@ function IncidentsPage() {
     { label: "Alerts issued", value: REGULATOR.alertsIssued, icon: Megaphone, hint: "This month" },
   ];
 
-  const priority = INCIDENTS.filter((i) => i.severity === "High" && statusOf(i) !== "Resolved").slice(0, 2);
+  const priority = source.filter((i) => i.severity === "High" && statusOf(i) !== "Resolved").slice(0, 2);
 
   const clearFilters = () => {
     setQuery("");
