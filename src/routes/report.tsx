@@ -199,7 +199,17 @@ function ReportPage() {
                   minute: "2-digit",
                 }),
               );
-              setReference(`#MED-2025-${4000 + Math.floor(Math.random() * 900)}`);
+              submitDemoReport({
+                medication,
+                batch,
+                barcode,
+                location,
+                severity: severity as "Low" | "Medium" | "High",
+                reason,
+                description,
+              });
+              setReference(DEMO_REFERENCE);
+
             }}
           >
             <Field id="medication" label="Medication name" required error={errors.medication}>
