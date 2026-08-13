@@ -6,9 +6,6 @@
   "devDependencies": {
     "@types/bun": "latest"
   },
-  "peerDependencies": {
-    "typescript": "^7.0.2"
-  },
   "dependencies": {
     "@remotion/bundler": "^4.0.509",
     "@remotion/cli": "^4.0.509",
@@ -20,6 +17,7 @@
     "@types/react-dom": "^19.2.4",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "remotion": "^4.0.509"
+    "remotion": "^4.0.509",
+    "typescript": "5.9.2"
   }
 }
