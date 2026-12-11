@@ -1,50 +1,48 @@
-# MAIN PROMPT (paste this first)
+# MedAuth: medication authenticity verification prototype
 
-Build a full web application prototype called MedAuth — a...
+Clickable web prototype of MedAuth, a system that lets people check whether a medication pack is genuine or counterfeit by scanning its barcode and checking it against a supply chain ledger. Built as a group project for MIS605 Systems Analysis and Design, based on the WISSEN Group case study.
 
-MAIN PROMPT (paste this first)
+## The problem
 
-Build a full web application prototype called MedAuth — a medication authentication system for WISSEN Group. MedAuth allows users to verify whether medications are authentic or counterfeit by scanning barcodes and checking against a blockchain-backed database.
+Counterfeit medicines put patients at risk, and a pharmacist or patient usually has no quick way to check a pack. MedAuth gives every role in the supply chain a simple flow: **Scan, Verify, Report**. A scan returns an authentic, counterfeit or unable-to-verify result, and a suspicious pack can be reported straight to the regulator.
 
-Design style
+## What the prototype shows
 
-Clean, professional, medical/pharmaceutical aesthetic
+- **Seven roles**, each with its own dashboard and menu: Manufacturer, Distributor, Pharmacy, Healthcare Professional, Consumer, Regulator and System Admin.
+- **Scan and verify:** enter or scan a barcode and get an instant verdict.
+- **Offline mode:** when there is no connection, scans are queued with an unable-to-verify result and synced later.
+- **Report and flag:** pharmacists and consumers can report a suspected counterfeit with batch details, photos and severity.
+- **Regulator and admin screens:** incidents, recalls, compliance reports, audit log, users and roles, and integration status.
 
-Primary colour: deep navy blue (#1A5276)
+This is a prototype: it runs on sample data with a simulated ledger and no live integrations, and the login accepts demo credentials only.
 
-Accent colour: teal green (#0F6E56) for authentic/success states
+## Tech stack
 
-Alert colour: burnt orange/red (#C0392B) for counterfeit/warning states
+TypeScript, React 19, TanStack Start and TanStack Router, Vite, Tailwind CSS, Radix UI and shadcn/ui components, Recharts. Built and iterated with Lovable.
 
-Background: light grey-white (#F8F9FA)
+## Run it locally
 
-Font: Inter or similar clean sans-serif
+You need Node.js and npm.
 
-Mobile-responsive but optimised for desktop web
-
-Sidebar navigation with role-based menus
-
-Rounded cards, clean data tables, clear status badges
-
-The app has 6 user roles — each role has its own dashboard and screens:
-
-This project was built with [Lovable](https://lovable.dev).
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/d47b7da8-d1fe-4ed8-94e7-36e9f9ad93b3).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+```bash
+git clone https://github.com/PatrickGP23/medtrust-chain.git
+cd medtrust-chain
+npm install
 npm run dev
 ```
+
+## Design work behind it
+
+The prototype follows the earlier MIS605 analysis and design work: use cases (scan barcode, verify authenticity, sync offline data, flag counterfeit), data flow diagrams, an entity relationship model with a SQL schema, and UML diagrams.
+
+## Outcome
+
+Assessment 3 (prototype and video) received 93/100.
+
+## Team
+
+Group project for MIS605 at Torrens University Australia, Trimester 2 2026.
+
+- Kendra Perez: Project Lead
+- Dominika Lukaskova: UX and UI design
+- Michael Patrick Gomez Paucar: prototype logic, and demo owner for the healthcare professional offline scenario (offline mode, unable-to-verify result, sync)
